@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Send, WandSparkles, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { requestAi, type MotivationRewrite } from "@/lib/ai-client";
 
 export function VolunteerApplicationModal({
   eventName,
@@ -14,6 +15,7 @@ export function VolunteerApplicationModal({
   const [submitted, setSubmitted] = useState(false);
   const [toast, setToast] = useState(false);
   const [aiAdvice, setAiAdvice] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -50,16 +52,27 @@ export function VolunteerApplicationModal({
     }
   }
 
-  function improveMotivation() {
+  async function improveMotivation() {
     const clean = motivation.trim();
     if (clean.length < 15) {
       setAiAdvice("Önce neden katılmak istediğini bir veya iki cümleyle yaz; ardından birlikte güçlendirelim.");
       return;
     }
-    const improved = `${clean.replace(/[.!?]?$/, ".")} Bu etkinlikte ekip çalışmasına aktif katkı sunmak, ilgili becerilerimi toplumsal faydaya dönüştürmek ve etkinlik sonunda öğrendiklerimi kampüs topluluğuyla paylaşmak istiyorum.`;
-    setMotivation(improved);
-    setAiAdvice("Metne somut katkı hedefi, öğrenme çıktısı ve topluluk paylaşımı eklendi. Son hâli göndermeden önce kendi sesinle düzenleyebilirsin.");
-    setError("");
+    setAiBusy(true);
+    setAiAdvice("");
+    try {
+      const result = await requestAi<MotivationRewrite>("motivation_rewrite", {
+        eventName,
+        motivation: clean,
+      });
+      setMotivation(result.text);
+      setAiAdvice(`${result.advice} Son hâli göndermeden önce kendi sesinle gözden geçir.`);
+      setError("");
+    } catch (requestError) {
+      setAiAdvice(requestError instanceof Error ? requestError.message : "Metin geliştirilemedi.");
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   return (
@@ -158,7 +171,7 @@ export function VolunteerApplicationModal({
                       <WandSparkles aria-hidden="true" size={18} />
                       <span><strong>AI Motivasyon Yazarı</strong><small>Metnini senin yerine karar vermeden güçlendirir.</small></span>
                     </div>
-                    <button type="button" onClick={improveMotivation}>Metnimi geliştir</button>
+                    <button type="button" disabled={aiBusy} onClick={() => void improveMotivation()}>{aiBusy ? "Qwen düzenliyor…" : "Metnimi geliştir"}</button>
                     {aiAdvice && <p role="status">{aiAdvice}</p>}
                   </div>
                   <button className="primary-button modal-submit" type="submit">

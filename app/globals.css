@@ -235,6 +235,67 @@ html[data-theme="dark"] .leader-season.paper-card {
   background: #07111e;
 }
 
+.ai-match-heading > .ai-match-actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.ai-match-actions .secondary-button {
+  white-space: nowrap;
+}
+
+.ai-match-error,
+.ai-inline-error,
+.ai-draft-error {
+  color: var(--coral-dark);
+  font-size: 0.66rem;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.ai-match-error {
+  margin: 16px 0 -10px 74px;
+}
+
+.ai-inline-error {
+  margin: 10px 0 0;
+}
+
+.ai-draft-error {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.ai-writer-box button:disabled {
+  cursor: wait;
+  opacity: 0.66;
+}
+
+.is-spinning {
+  animation: ai-spin 900ms linear infinite;
+}
+
+@keyframes ai-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .ai-match-heading > .ai-match-actions {
+    width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ai-match-error {
+    margin-left: 0;
+  }
+}
+
 html[data-theme="dark"] .calendar-day.is-selected {
   border-color: var(--coral);
   background: #39262d;

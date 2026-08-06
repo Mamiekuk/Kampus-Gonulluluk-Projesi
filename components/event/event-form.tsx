@@ -19,6 +19,7 @@ import {
 import { FileUploadField } from "@/components/event/file-upload-field";
 import { FormNavigation } from "@/components/event/form-navigation";
 import { FormStep } from "@/components/event/form-step";
+import { requestAi, type EventDraft } from "@/lib/ai-client";
 import {
   birimOnerileri,
   etkinlikTemasiOptions,
@@ -84,6 +85,8 @@ export function EventForm() {
   const [unitQuery, setUnitQuery] = useState("");
   const [aiKeywords, setAiKeywords] = useState("eğitim, teknoloji, çocuklar");
   const [draftReady, setDraftReady] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState("");
   const autoId = useMemo(() => generatedId(), []);
   const {
     register,
@@ -178,20 +181,23 @@ export function EventForm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function generateAiDraft() {
-    const words = aiKeywords
-      .split(",")
-      .map((word) => word.trim())
-      .filter(Boolean);
-    const focus = words.slice(0, 3).join(", ") || "toplumsal fayda";
-    setValue("faaliyetAdi", words[0]
-      ? `${words[0][0].toLocaleUpperCase("tr-TR")}${words[0].slice(1)} ile Kampüs Dayanışması`
-      : "Kampüs Dayanışma Günü", { shouldDirty: true, shouldValidate: true });
-    setValue("duzenleyenBirim", "Öğrenci Toplulukları Koordinatörlüğü", { shouldDirty: true, shouldValidate: true });
-    setValue("gonulluKontenjani", 20, { shouldDirty: true });
-    setValue("ciktiAciklamasi", `${focus} odağında ekip tabanlı görevler, ölçülebilir sosyal etki çıktısı ve etkinlik sonu kısa değerlendirme raporu. Aranan gönüllü profili: iletişimi güçlü, ekip çalışmasına açık ve etkinlik günü müsait öğrenciler.`, { shouldDirty: true });
-    setUnitQuery("");
-    setDraftReady(true);
+  async function generateAiDraft() {
+    setAiBusy(true);
+    setAiError("");
+    setDraftReady(false);
+    try {
+      const draft = await requestAi<EventDraft>("event_draft", { keywords: aiKeywords });
+      setValue("faaliyetAdi", draft.title, { shouldDirty: true, shouldValidate: true });
+      setValue("duzenleyenBirim", draft.organizer, { shouldDirty: true, shouldValidate: true });
+      setValue("gonulluKontenjani", draft.capacity, { shouldDirty: true });
+      setValue("ciktiAciklamasi", draft.description, { shouldDirty: true });
+      setUnitQuery("");
+      setDraftReady(true);
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : "Yapay zekâ taslağı oluşturulamadı.");
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   if (successId) {
@@ -229,10 +235,11 @@ export function EventForm() {
         </div>
         <label>
           <span>Anahtar kelimeler</span>
-          <input value={aiKeywords} onChange={(event) => { setAiKeywords(event.target.value); setDraftReady(false); }} placeholder="ör. çevre, hafta sonu, takım" />
+          <input value={aiKeywords} onChange={(event) => { setAiKeywords(event.target.value); setDraftReady(false); setAiError(""); }} placeholder="ör. çevre, hafta sonu, takım" />
         </label>
-        <button className="primary-button" type="button" onClick={generateAiDraft}><Sparkles aria-hidden="true" size={17} /> Taslak oluştur</button>
-        {draftReady && <p className="ai-draft-success" role="status"><CheckCircle2 aria-hidden="true" size={16} /> Taslak forma aktarıldı. Yayınlamadan önce alanları gözden geçir.</p>}
+        <button className="primary-button" type="button" disabled={aiBusy} onClick={() => void generateAiDraft()}><Sparkles aria-hidden="true" size={17} /> {aiBusy ? "Qwen hazırlıyor…" : "Taslak oluştur"}</button>
+        {draftReady && <p className="ai-draft-success" role="status"><CheckCircle2 aria-hidden="true" size={16} /> Taslak Qwen modeliyle forma aktarıldı. Yayınlamadan önce alanları gözden geçir.</p>}
+        {aiError && <p className="ai-draft-error" role="alert">{aiError}</p>}
       </section>
       <aside className="step-sidebar">
         <p className="eyebrow">Form ilerlemesi</p>

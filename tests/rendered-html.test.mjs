@@ -69,3 +69,67 @@ test("renders the home page after student sign-in", async () => {
   assert.match(html, /localStorage\.getItem\('kampus-theme'\)/i);
   assert.doesNotMatch(html, /name=["']codex-preview["']/i);
 });
+
+test("protects AI operations from anonymous requests", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(
+    new Request("http://localhost/api/yapay-zeka", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ task: "event_draft", input: { keywords: "çevre, kampüs" } }),
+    }),
+    runtimeEnv(),
+    executionContext,
+  );
+
+  assert.equal(response.status, 401);
+});
+
+test("routes event drafts through the configured Qwen model", async () => {
+  const worker = await loadWorker();
+  const originalFetch = globalThis.fetch;
+  let upstreamUrl = "";
+  let upstreamBody;
+  globalThis.fetch = async (input, init) => {
+    upstreamUrl = typeof input === "string" ? input : input.url;
+    upstreamBody = JSON.parse(init.body);
+    return Response.json({
+      choices: [{
+        message: {
+          content: JSON.stringify({
+            title: "Yeşil Kampüs Dayanışma Günü",
+            organizer: "Öğrenci Toplulukları Koordinatörlüğü",
+            capacity: 24,
+            description: "Kampüste ekip tabanlı çevre görevleri ve ölçülebilir atık azaltma çalışması.",
+            tags: ["Çevre", "Dayanışma"],
+          }),
+        },
+      }],
+    });
+  };
+
+  try {
+    const response = await worker.fetch(
+      new Request("http://localhost/api/yapay-zeka", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
+        },
+        body: JSON.stringify({ task: "event_draft", input: { keywords: "çevre, kampüs" } }),
+      }),
+      runtimeEnv(),
+      executionContext,
+    );
+    const result = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(upstreamUrl, "https://yz.gamehost.dev/v1/chat/completions");
+    assert.equal(upstreamBody.model, "qwen/qwen3.5-9b");
+    assert.equal(upstreamBody.reasoning_effort, "none");
+    assert.equal(result.success, true);
+    assert.equal(result.data.title, "Yeşil Kampüs Dayanışma Günü");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ArrowRight,
   BrainCircuit,
@@ -11,6 +12,7 @@ import {
   Leaf,
   MapPin,
   Navigation,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -18,11 +20,28 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { usePreferences } from "@/components/ui-preferences";
+import { requestAi, type EventMatch } from "@/lib/ai-client";
 import { etkinlikler } from "@/lib/demo-data";
+
+const defaultMatches = Object.fromEntries(
+  etkinlikler.map((event, index) => [
+    event.slug,
+    {
+      score: [96, 91, 87][index] ?? 80,
+      reason: index === 0 ? "Teknoloji · Çarşamba" : index === 1 ? "Çevre · Pazar" : "Eğitim · Cuma",
+    },
+  ]),
+) as Record<string, { score: number; reason: string }>;
 
 export default function Home() {
   const featured = etkinlikler[0];
   const { locale } = usePreferences();
+  const [matches, setMatches] = useState(defaultMatches);
+  const [matchBusy, setMatchBusy] = useState(false);
+  const [matchError, setMatchError] = useState("");
+  const rankedEvents = [...etkinlikler].sort(
+    (first, second) => (matches[second.slug]?.score ?? 0) - (matches[first.slug]?.score ?? 0),
+  );
   const copy = locale === "tr"
     ? {
         eyebrow: "Kampüsün iyilik ağı",
@@ -56,6 +75,35 @@ export default function Home() {
         platformTitle: "The complete volunteering journey",
         platformDescription: "A connected experience for every role—from applications and academic credit to rewards and campus stories.",
       };
+
+  async function refreshMatches() {
+    setMatchBusy(true);
+    setMatchError("");
+    try {
+      const result = await requestAi<{ matches: EventMatch[] }>("event_match", {
+        profile: "Bilgisayar Mühendisliği öğrencisi; Çarşamba ve Cuma müsait; teknoloji, eğitim ve sosyal sorumlulukla ilgileniyor.",
+        events: etkinlikler.map((event) => ({
+          slug: event.slug,
+          name: event.ad,
+          theme: event.tema,
+          tags: event.etiketler,
+          date: event.tarih,
+          location: event.konum,
+        })),
+      });
+      setMatches((current) => {
+        const next = { ...current };
+        result.matches.forEach((match) => {
+          next[match.slug] = { score: match.score, reason: match.reason };
+        });
+        return next;
+      });
+    } catch (error) {
+      setMatchError(error instanceof Error ? error.message : "Etkinlikler eşleştirilemedi.");
+    } finally {
+      setMatchBusy(false);
+    }
+  }
 
   return (
     <main>
@@ -173,15 +221,22 @@ export default function Home() {
             <h2 id="ai-match-title">{copy.aiTitle}</h2>
             <p>{copy.aiDescription}</p>
           </div>
-          <Link className="text-link" href="/kampus-plus#ai">
-            {copy.allFeatures} <ArrowRight aria-hidden="true" size={18} />
-          </Link>
+          <div className="ai-match-actions">
+            <button className="secondary-button" type="button" disabled={matchBusy} onClick={() => void refreshMatches()}>
+              <RefreshCw className={matchBusy ? "is-spinning" : ""} aria-hidden="true" size={16} />
+              {matchBusy ? "Qwen eşleştiriyor…" : "AI ile yeniden eşleştir"}
+            </button>
+            <Link className="text-link" href="/kampus-plus#ai">
+              {copy.allFeatures} <ArrowRight aria-hidden="true" size={18} />
+            </Link>
+          </div>
         </div>
+        {matchError && <p className="ai-match-error" role="alert">{matchError}</p>}
         <div className="match-grid">
-          {etkinlikler.map((etkinlik, index) => (
+          {rankedEvents.map((etkinlik) => (
             <Link className="match-card paper-card" href={`/etkinlikler/${etkinlik.slug}`} key={etkinlik.slug}>
-              <span className="match-score">%{[96, 91, 87][index]} eşleşme</span>
-              <p>{index === 0 ? "Teknoloji · Çarşamba" : index === 1 ? "Çevre · Pazar" : "Eğitim · Cuma"}</p>
+              <span className="match-score">%{matches[etkinlik.slug]?.score ?? 0} eşleşme</span>
+              <p>{matches[etkinlik.slug]?.reason ?? etkinlik.tema}</p>
               <h3>{etkinlik.ad}</h3>
               <span><MapPin aria-hidden="true" size={15} /> {etkinlik.konum}</span>
             </Link>

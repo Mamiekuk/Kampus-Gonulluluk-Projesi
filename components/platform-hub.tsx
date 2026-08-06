@@ -17,15 +17,31 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { usePreferences } from "@/components/ui-preferences";
+import { requestAi, type EventDraft } from "@/lib/ai-client";
 import { entities, productFlows, roadmap, roleMatrix, roles } from "@/lib/platform-data";
 
 export function PlatformHub() {
   const { locale } = usePreferences();
   const [activeRole, setActiveRole] = useState<(typeof roles)[number]["id"]>("ogrenci");
   const [keywords, setKeywords] = useState("çevre, takım çalışması, hafta sonu");
-  const [draftReady, setDraftReady] = useState(false);
+  const [draft, setDraft] = useState<EventDraft | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
+  const [draftError, setDraftError] = useState("");
   const selectedRole = roles.find((role) => role.id === activeRole) ?? roles[0];
   const en = locale === "en";
+
+  async function generateDraft() {
+    setDraftBusy(true);
+    setDraft(null);
+    setDraftError("");
+    try {
+      setDraft(await requestAi<EventDraft>("event_draft", { keywords }));
+    } catch (error) {
+      setDraftError(error instanceof Error ? error.message : "Taslak oluşturulamadı.");
+    } finally {
+      setDraftBusy(false);
+    }
+  }
 
   return (
     <>
@@ -96,15 +112,16 @@ export function PlatformHub() {
             <p className="eyebrow">Otomatik etkinlik taslağı</p>
             <h3>Anahtar kelimelerden taslak</h3>
             <label htmlFor="draft-keywords">Anahtar kelimeler</label>
-            <textarea id="draft-keywords" rows={3} value={keywords} onChange={(event) => { setKeywords(event.target.value); setDraftReady(false); }} />
-            <button className="primary-button compact-button" type="button" onClick={() => setDraftReady(true)}><Sparkles aria-hidden="true" size={16} /> Taslak oluştur</button>
-            {draftReady && (
+            <textarea id="draft-keywords" rows={3} value={keywords} onChange={(event) => { setKeywords(event.target.value); setDraft(null); setDraftError(""); }} />
+            <button className="primary-button compact-button" type="button" disabled={draftBusy} onClick={() => void generateDraft()}><Sparkles aria-hidden="true" size={16} /> {draftBusy ? "Qwen hazırlıyor…" : "Taslak oluştur"}</button>
+            {draft && (
               <div className="generated-draft" role="status">
-                <strong>Kampüs Yeşil Takım Günü</strong>
-                <p>{keywords} temalarıyla, öğrencilerin somut çevre etkisi üreteceği ekip tabanlı gönüllülük buluşması.</p>
-                <span>#Sürdürülebilirlik #Dayanışma #Kampüs</span>
+                <strong>{draft.title}</strong>
+                <p>{draft.description}</p>
+                <span>{draft.tags.map((tag) => `#${tag.replaceAll(" ", "")}`).join(" ")}</span>
               </div>
             )}
+            {draftError && <p className="ai-inline-error" role="alert">{draftError}</p>}
           </article>
           <article className="ai-lab-card paper-card">
             <span className="feature-icon sage"><Sparkles aria-hidden="true" /></span>
