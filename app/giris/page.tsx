@@ -13,7 +13,6 @@ import {
   chatGPTSignOutPath,
   getChatGPTUser,
 } from "@/app/chatgpt-auth";
-import { SiteHeader } from "@/components/site-header";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +28,10 @@ export default async function StudentLoginPage() {
 
   return (
     <main className="student-login-page">
-      <SiteHeader />
+      <header className="student-login-brandbar">
+        <span className="brand">Kampüs Gönüllülük</span>
+        <span>Öğrenci portalı</span>
+      </header>
       <section className="student-login-shell">
         <div className="student-login-copy">
           <p className="eyebrow">
@@ -68,9 +70,9 @@ export default async function StudentLoginPage() {
           <div className="student-login-actions">
             <Link
               className="primary-button"
-              href={user ? "/profil" : chatGPTSignInPath("/profil")}
+              href={user ? "/" : chatGPTSignInPath("/")}
             >
-              {user ? "Öğrenci paneline devam et" : "Öğrenci hesabıyla giriş yap"}
+              {user ? "Ana sayfaya devam et" : "Öğrenci hesabıyla giriş yap"}
               <ArrowRight aria-hidden="true" size={19} />
             </Link>
             {user && (

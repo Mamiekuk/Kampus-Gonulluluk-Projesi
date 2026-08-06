@@ -75,7 +75,7 @@ export function SiteHeader() {
             {copy.create}
           </Link>
           <NotificationDropdown />
-          <Link className="profile-avatar" href="/giris" aria-label="Öğrenci girişi">
+          <Link className="profile-avatar" href="/profil" aria-label="Profilim">
             ÖG
           </Link>
           <button

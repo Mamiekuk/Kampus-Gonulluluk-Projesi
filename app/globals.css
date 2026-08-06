@@ -5740,6 +5740,28 @@ a {
     radial-gradient(circle at 86% 78%, rgb(185 199 176 / 23%), transparent 34%);
 }
 
+.student-login-brandbar {
+  width: min(100% - 48px, 1240px);
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto;
+  border-bottom: 1px solid rgb(221 210 194 / 70%);
+}
+
+.student-login-brandbar > span:last-child {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--navy-soft);
+  font-size: 0.67rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .student-login-shell {
   width: min(100% - 48px, 1240px);
   min-height: calc(100dvh - 78px);
@@ -6047,6 +6069,10 @@ html[data-theme="dark"] .login-visual-card {
   background: rgb(16 30 49 / 91%);
 }
 
+html[data-theme="dark"] .student-login-brandbar {
+  border-color: var(--line);
+}
+
 html[data-theme="dark"] .student-account-card :is(strong, small, span),
 html[data-theme="dark"] .login-visual-card :is(h2, strong, span) {
   color: var(--navy);
@@ -6214,6 +6240,14 @@ html[data-theme="dark"] .login-orbit {
   .student-login-shell {
     width: min(100% - 28px, 100%);
     padding: 40px 0 55px;
+  }
+
+  .student-login-brandbar {
+    width: min(100% - 28px, 100%);
+  }
+
+  .student-login-brandbar .brand {
+    font-size: 1rem;
   }
 
   .student-login-copy h1 {
