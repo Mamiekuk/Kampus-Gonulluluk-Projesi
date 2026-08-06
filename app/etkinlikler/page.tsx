@@ -2,11 +2,15 @@
 
 import {
   ArrowRight,
+  CalendarRange,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Search,
   SlidersHorizontal,
   UsersRound,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -14,21 +18,68 @@ import { SiteHeader } from "@/components/site-header";
 import { etkinlikler } from "@/lib/demo-data";
 
 const themes = ["Tümü", ...Array.from(new Set(etkinlikler.map((item) => item.tema)))];
+const weekDays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+
+function dateFromIso(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+
+function capitalizedMonth(date: Date) {
+  const label = date.toLocaleDateString("tr-TR", {
+    month: "long",
+    year: "numeric",
+  });
+  return label.charAt(0).toLocaleUpperCase("tr-TR") + label.slice(1);
+}
 
 export default function EventsPage() {
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("Tümü");
+  const firstEventDate = dateFromIso(etkinlikler[0]?.tarihIso ?? "2026-08-01");
+  const [visibleMonth, setVisibleMonth] = useState(
+    () => new Date(firstEventDate.getFullYear(), firstEventDate.getMonth(), 1, 12),
+  );
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const eventsByDate = useMemo(() => {
+    const result = new Map<string, typeof etkinlikler>();
+    etkinlikler.forEach((event) => {
+      result.set(event.tarihIso, [...(result.get(event.tarihIso) ?? []), event]);
+    });
+    return result;
+  }, []);
+  const calendarDays = useMemo(() => {
+    const year = visibleMonth.getFullYear();
+    const month = visibleMonth.getMonth();
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const mondayOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+    const blanks = Array.from({ length: mondayOffset }, () => null);
+    const days = Array.from({ length: dayCount }, (_, index) => {
+      const day = index + 1;
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      return { day, iso, events: eventsByDate.get(iso) ?? [] };
+    });
+    return [...blanks, ...days];
+  }, [eventsByDate, visibleMonth]);
   const filtered = useMemo(
     () =>
       etkinlikler.filter(
         (event) =>
+          (!selectedDate || event.tarihIso === selectedDate) &&
           (theme === "Tümü" || event.tema === theme) &&
           `${event.ad} ${event.konum} ${event.etiketler.join(" ")}`
             .toLocaleLowerCase("tr-TR")
             .includes(query.toLocaleLowerCase("tr-TR")),
       ),
-    [query, theme],
+    [query, selectedDate, theme],
   );
+
+  function moveMonth(offset: number) {
+    setVisibleMonth(
+      (current) => new Date(current.getFullYear(), current.getMonth() + offset, 1, 12),
+    );
+    setSelectedDate(null);
+  }
 
   return (
     <main>
@@ -74,7 +125,65 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <p className="result-count">{filtered.length} etkinlik bulundu</p>
+        <section className="event-calendar paper-card" aria-labelledby="calendar-heading">
+          <div className="calendar-toolbar">
+            <div>
+              <span className="calendar-icon"><CalendarRange aria-hidden="true" /></span>
+              <div>
+                <p className="eyebrow">Aylık görünüm</p>
+                <h2 id="calendar-heading">{capitalizedMonth(visibleMonth)}</h2>
+              </div>
+            </div>
+            <div className="calendar-navigation" aria-label="Takvim ayı seçimi">
+              <button type="button" onClick={() => moveMonth(-1)} aria-label="Önceki ay">
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setVisibleMonth(
+                    new Date(firstEventDate.getFullYear(), firstEventDate.getMonth(), 1, 12),
+                  );
+                  setSelectedDate(null);
+                }}
+              >
+                Etkinlik ayı
+              </button>
+              <button type="button" onClick={() => moveMonth(1)} aria-label="Sonraki ay">
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div className="calendar-grid-scroll">
+            <div className="calendar-grid">
+              {weekDays.map((day) => <span className="calendar-weekday" key={day}>{day}</span>)}
+              {calendarDays.map((item, index) => item ? (
+                <button
+                  className={`calendar-day${item.events.length ? " has-event" : ""}${selectedDate === item.iso ? " is-selected" : ""}`}
+                  type="button"
+                  key={item.iso}
+                  onClick={() => setSelectedDate((current) => current === item.iso ? null : item.iso)}
+                  aria-pressed={selectedDate === item.iso}
+                  aria-label={`${item.day} ${capitalizedMonth(visibleMonth)}${item.events.length ? `, ${item.events.length} etkinlik` : ""}`}
+                >
+                  <span className="calendar-day-number">{item.day}</span>
+                  {item.events.map((event) => <span className="calendar-event-chip" key={event.slug}>{event.ad}</span>)}
+                </button>
+              ) : <span className="calendar-day is-empty" key={`empty-${index}`} />)}
+            </div>
+          </div>
+          <p className="calendar-help">Bir güne dokunarak o tarihteki etkinlikleri filtreleyebilirsin.</p>
+        </section>
+
+        <div className="event-results-heading">
+          <p className="result-count">{filtered.length} etkinlik bulundu</p>
+          {selectedDate && (
+            <button type="button" onClick={() => setSelectedDate(null)}>
+              {dateFromIso(selectedDate).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
+              <X aria-hidden="true" size={14} />
+            </button>
+          )}
+        </div>
         <section className="full-event-grid" aria-live="polite">
           {filtered.map((event, index) => (
             <article className="full-event-card paper-card" key={event.slug}>
