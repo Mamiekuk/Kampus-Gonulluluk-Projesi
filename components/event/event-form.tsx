@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, RotateCcw, Search } from "lucide-react";
+import { CheckCircle2, RotateCcw, Search, Sparkles, WandSparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Controller,
@@ -82,6 +82,8 @@ export function EventForm() {
   const [apiError, setApiError] = useState("");
   const [successId, setSuccessId] = useState("");
   const [unitQuery, setUnitQuery] = useState("");
+  const [aiKeywords, setAiKeywords] = useState("eğitim, teknoloji, çocuklar");
+  const [draftReady, setDraftReady] = useState(false);
   const autoId = useMemo(() => generatedId(), []);
   const {
     register,
@@ -176,6 +178,22 @@ export function EventForm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function generateAiDraft() {
+    const words = aiKeywords
+      .split(",")
+      .map((word) => word.trim())
+      .filter(Boolean);
+    const focus = words.slice(0, 3).join(", ") || "toplumsal fayda";
+    setValue("faaliyetAdi", words[0]
+      ? `${words[0][0].toLocaleUpperCase("tr-TR")}${words[0].slice(1)} ile Kampüs Dayanışması`
+      : "Kampüs Dayanışma Günü", { shouldDirty: true, shouldValidate: true });
+    setValue("duzenleyenBirim", "Öğrenci Toplulukları Koordinatörlüğü", { shouldDirty: true, shouldValidate: true });
+    setValue("gonulluKontenjani", 20, { shouldDirty: true });
+    setValue("ciktiAciklamasi", `${focus} odağında ekip tabanlı görevler, ölçülebilir sosyal etki çıktısı ve etkinlik sonu kısa değerlendirme raporu. Aranan gönüllü profili: iletişimi güçlü, ekip çalışmasına açık ve etkinlik günü müsait öğrenciler.`, { shouldDirty: true });
+    setUnitQuery("");
+    setDraftReady(true);
+  }
+
   if (successId) {
     return (
       <section className="event-success paper-card">
@@ -202,6 +220,20 @@ export function EventForm() {
 
   return (
     <div className="event-form-layout">
+      <section className="event-ai-draft paper-card" aria-labelledby="event-ai-title">
+        <span className="feature-icon coral"><WandSparkles aria-hidden="true" /></span>
+        <div>
+          <p className="eyebrow">AI etkinlik taslağı</p>
+          <h2 id="event-ai-title">Fikri yaz, taslağı birlikte kuralım.</h2>
+          <p>Birkaç anahtar kelime gir; etkinlik adı, açıklaması, gönüllü profili ve temel alanlar otomatik hazırlansın.</p>
+        </div>
+        <label>
+          <span>Anahtar kelimeler</span>
+          <input value={aiKeywords} onChange={(event) => { setAiKeywords(event.target.value); setDraftReady(false); }} placeholder="ör. çevre, hafta sonu, takım" />
+        </label>
+        <button className="primary-button" type="button" onClick={generateAiDraft}><Sparkles aria-hidden="true" size={17} /> Taslak oluştur</button>
+        {draftReady && <p className="ai-draft-success" role="status"><CheckCircle2 aria-hidden="true" size={16} /> Taslak forma aktarıldı. Yayınlamadan önce alanları gözden geçir.</p>}
+      </section>
       <aside className="step-sidebar">
         <p className="eyebrow">Form ilerlemesi</p>
         <ol>

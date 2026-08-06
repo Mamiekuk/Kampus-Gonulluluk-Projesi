@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Send, X } from "lucide-react";
+import { CheckCircle2, Send, WandSparkles, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 export function VolunteerApplicationModal({
@@ -13,6 +13,7 @@ export function VolunteerApplicationModal({
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [toast, setToast] = useState(false);
+  const [aiAdvice, setAiAdvice] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -47,6 +48,18 @@ export function VolunteerApplicationModal({
       setSubmitted(false);
       setMotivation("");
     }
+  }
+
+  function improveMotivation() {
+    const clean = motivation.trim();
+    if (clean.length < 15) {
+      setAiAdvice("Önce neden katılmak istediğini bir veya iki cümleyle yaz; ardından birlikte güçlendirelim.");
+      return;
+    }
+    const improved = `${clean.replace(/[.!?]?$/, ".")} Bu etkinlikte ekip çalışmasına aktif katkı sunmak, ilgili becerilerimi toplumsal faydaya dönüştürmek ve etkinlik sonunda öğrendiklerimi kampüs topluluğuyla paylaşmak istiyorum.`;
+    setMotivation(improved);
+    setAiAdvice("Metne somut katkı hedefi, öğrenme çıktısı ve topluluk paylaşımı eklendi. Son hâli göndermeden önce kendi sesinle düzenleyebilirsin.");
+    setError("");
   }
 
   return (
@@ -139,6 +152,14 @@ export function VolunteerApplicationModal({
                       {error}
                     </span>
                     <span>{motivation.trim().length} karakter</span>
+                  </div>
+                  <div className="ai-writer-box">
+                    <div>
+                      <WandSparkles aria-hidden="true" size={18} />
+                      <span><strong>AI Motivasyon Yazarı</strong><small>Metnini senin yerine karar vermeden güçlendirir.</small></span>
+                    </div>
+                    <button type="button" onClick={improveMotivation}>Metnimi geliştir</button>
+                    {aiAdvice && <p role="status">{aiAdvice}</p>}
                   </div>
                   <button className="primary-button modal-submit" type="submit">
                     Başvuruyu gönder

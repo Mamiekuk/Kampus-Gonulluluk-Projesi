@@ -1,0 +1,2038 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "9e503f22-9bd3-4e20-980d-72115ab1c8b3",
+  "prevId": "4b8a31db-d2be-4df5-92a9-5c7d49a0c37c",
+  "tables": {
+    "ai_oneriler": {
+      "name": "ai_oneriler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eslesme_puani": {
+          "name": "eslesme_puani",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hafta_baslangici": {
+          "name": "hafta_baslangici",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "ai_oneri_ogrenci_etkinlik_hafta_idx": {
+          "name": "ai_oneri_ogrenci_etkinlik_hafta_idx",
+          "columns": [
+            "ogrenci_id",
+            "etkinlik_id",
+            "hafta_baslangici"
+          ],
+          "isUnique": true
+        },
+        "ai_oneri_ogrenci_hafta_idx": {
+          "name": "ai_oneri_ogrenci_hafta_idx",
+          "columns": [
+            "ogrenci_id",
+            "hafta_baslangici"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ai_oneriler_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "ai_oneriler_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "ai_oneriler",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ai_oneriler_etkinlik_id_etkinlikler_id_fk": {
+          "name": "ai_oneriler_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "ai_oneriler",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "akademik_onaylar": {
+      "name": "akademik_onaylar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "onayci_id": {
+          "name": "onayci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "birim": {
+          "name": "birim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "durum": {
+          "name": "durum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'BEKLIYOR'"
+        },
+        "notlar": {
+          "name": "notlar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "karar_tarihi": {
+          "name": "karar_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "akademik_onay_durum_birim_idx": {
+          "name": "akademik_onay_durum_birim_idx",
+          "columns": [
+            "durum",
+            "birim"
+          ],
+          "isUnique": false
+        },
+        "akademik_onay_etkinlik_idx": {
+          "name": "akademik_onay_etkinlik_idx",
+          "columns": [
+            "etkinlik_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "akademik_onaylar_etkinlik_id_etkinlikler_id_fk": {
+          "name": "akademik_onaylar_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "akademik_onaylar",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "akademik_onaylar_onayci_id_kullanicilar_id_fk": {
+          "name": "akademik_onaylar_onayci_id_kullanicilar_id_fk",
+          "tableFrom": "akademik_onaylar",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "onayci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "akts_raporlari": {
+      "name": "akts_raporlari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "donem": {
+          "name": "donem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "toplam_dakika": {
+          "name": "toplam_dakika",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "onerilen_akts": {
+          "name": "onerilen_akts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "durum": {
+          "name": "durum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'TASLAK'"
+        },
+        "onaylayan_id": {
+          "name": "onaylayan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "akts_ogrenci_donem_idx": {
+          "name": "akts_ogrenci_donem_idx",
+          "columns": [
+            "ogrenci_id",
+            "donem"
+          ],
+          "isUnique": true
+        },
+        "akts_durum_idx": {
+          "name": "akts_durum_idx",
+          "columns": [
+            "durum"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "akts_raporlari_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "akts_raporlari_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "akts_raporlari",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "akts_raporlari_onaylayan_id_kullanicilar_id_fk": {
+          "name": "akts_raporlari_onaylayan_id_kullanicilar_id_fk",
+          "tableFrom": "akts_raporlari",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "onaylayan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "bildirimler": {
+      "name": "bildirimler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baslik": {
+          "name": "baslik",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baglanti": {
+          "name": "baglanti",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "okundu": {
+          "name": "okundu",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "bildirimler_kullanici_idx": {
+          "name": "bildirimler_kullanici_idx",
+          "columns": [
+            "kullanici_id"
+          ],
+          "isUnique": false
+        },
+        "bildirimler_okundu_idx": {
+          "name": "bildirimler_okundu_idx",
+          "columns": [
+            "okundu"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "bildirimler_kullanici_id_kullanicilar_id_fk": {
+          "name": "bildirimler_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "bildirimler",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "etkinlik_dosyalari": {
+      "name": "etkinlik_dosyalari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kategori": {
+          "name": "kategori",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "orijinal_dosya_adi": {
+          "name": "orijinal_dosya_adi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "depolanan_dosya_adi": {
+          "name": "depolanan_dosya_adi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dosya_yolu": {
+          "name": "dosya_yolu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dosya_boyutu": {
+          "name": "dosya_boyutu",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "etkinlik_dosyalari_etkinlik_idx": {
+          "name": "etkinlik_dosyalari_etkinlik_idx",
+          "columns": [
+            "etkinlik_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "etkinlik_dosyalari_etkinlik_id_etkinlikler_id_fk": {
+          "name": "etkinlik_dosyalari_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "etkinlik_dosyalari",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "etkinlikler": {
+      "name": "etkinlikler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "faaliyet_id": {
+          "name": "faaliyet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "faaliyet_adi": {
+          "name": "faaliyet_adi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ulusal_uluslararasi": {
+          "name": "ulusal_uluslararasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "faaliyet_turu": {
+          "name": "faaliyet_turu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_temasi": {
+          "name": "etkinlik_temasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baslama_tarihi": {
+          "name": "baslama_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kalite_kulturunu_yayginlastirma_amaci": {
+          "name": "kalite_kulturunu_yayginlastirma_amaci",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "yurt_disi_katilimci_sayisi": {
+          "name": "yurt_disi_katilimci_sayisi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "duzenleyen_birim": {
+          "name": "duzenleyen_birim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "faaliyet_yurutucusu": {
+          "name": "faaliyet_yurutucusu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kariyer_merkezi_faaliyeti": {
+          "name": "kariyer_merkezi_faaliyeti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bagimlilikla_mucadele_faaliyeti": {
+          "name": "bagimlilikla_mucadele_faaliyeti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dezavantajli_gruplara_yonelik": {
+          "name": "dezavantajli_gruplara_yonelik",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sektor_is_birligi": {
+          "name": "sektor_is_birligi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "yarisma_turu": {
+          "name": "yarisma_turu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "katilim_turu": {
+          "name": "katilim_turu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "web_sayfasi_linki": {
+          "name": "web_sayfasi_linki",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cikti_aciklamasi": {
+          "name": "cikti_aciklamasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gonullu_kontenjani": {
+          "name": "gonullu_kontenjani",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": 0
+        },
+        "organizator_id": {
+          "name": "organizator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "etkinlikler_faaliyet_id_idx": {
+          "name": "etkinlikler_faaliyet_id_idx",
+          "columns": [
+            "faaliyet_id"
+          ],
+          "isUnique": true
+        },
+        "etkinlikler_tema_idx": {
+          "name": "etkinlikler_tema_idx",
+          "columns": [
+            "etkinlik_temasi"
+          ],
+          "isUnique": false
+        },
+        "etkinlikler_tarih_idx": {
+          "name": "etkinlikler_tarih_idx",
+          "columns": [
+            "baslama_tarihi"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "etkinlikler_organizator_id_organizator_profilleri_id_fk": {
+          "name": "etkinlikler_organizator_id_organizator_profilleri_id_fk",
+          "tableFrom": "etkinlikler",
+          "tableTo": "organizator_profilleri",
+          "columnsFrom": [
+            "organizator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "gonullu_basvurulari": {
+      "name": "gonullu_basvurulari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "motivasyon_notu": {
+          "name": "motivasyon_notu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "durum": {
+          "name": "durum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'DEGERLENDIRMEDE'"
+        },
+        "basvuru_tarihi": {
+          "name": "basvuru_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "degerlendirilme_tarihi": {
+          "name": "degerlendirilme_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "degerlendiren_organizator_id": {
+          "name": "degerlendiren_organizator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "basvuru_ogrenci_etkinlik_idx": {
+          "name": "basvuru_ogrenci_etkinlik_idx",
+          "columns": [
+            "ogrenci_id",
+            "etkinlik_id"
+          ],
+          "isUnique": true
+        },
+        "basvuru_etkinlik_idx": {
+          "name": "basvuru_etkinlik_idx",
+          "columns": [
+            "etkinlik_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "gonullu_basvurulari_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "gonullu_basvurulari_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "gonullu_basvurulari",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gonullu_basvurulari_etkinlik_id_etkinlikler_id_fk": {
+          "name": "gonullu_basvurulari_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "gonullu_basvurulari",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gonullu_basvurulari_degerlendiren_organizator_id_organizator_profilleri_id_fk": {
+          "name": "gonullu_basvurulari_degerlendiren_organizator_id_organizator_profilleri_id_fk",
+          "tableFrom": "gonullu_basvurulari",
+          "tableTo": "organizator_profilleri",
+          "columnsFrom": [
+            "degerlendiren_organizator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ilgi_alanlari": {
+      "name": "ilgi_alanlari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ad": {
+          "name": "ad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "ilgi_alanlari_ad_idx": {
+          "name": "ilgi_alanlari_ad_idx",
+          "columns": [
+            "ad"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "katilim_kayitlari": {
+      "name": "katilim_kayitlari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "gonulluluk_dakikasi": {
+          "name": "gonulluluk_dakikasi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dogrulayan_id": {
+          "name": "dogrulayan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dogrulama_tarihi": {
+          "name": "dogrulama_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "katilim_ogrenci_etkinlik_idx": {
+          "name": "katilim_ogrenci_etkinlik_idx",
+          "columns": [
+            "ogrenci_id",
+            "etkinlik_id"
+          ],
+          "isUnique": true
+        },
+        "katilim_ogrenci_idx": {
+          "name": "katilim_ogrenci_idx",
+          "columns": [
+            "ogrenci_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "katilim_kayitlari_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "katilim_kayitlari_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "katilim_kayitlari",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "katilim_kayitlari_etkinlik_id_etkinlikler_id_fk": {
+          "name": "katilim_kayitlari_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "katilim_kayitlari",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "katilim_kayitlari_dogrulayan_id_kullanicilar_id_fk": {
+          "name": "katilim_kayitlari_dogrulayan_id_kullanicilar_id_fk",
+          "tableFrom": "katilim_kayitlari",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "dogrulayan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "kullanici_rozetleri": {
+      "name": "kullanici_rozetleri",
+      "columns": {
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rozet_id": {
+          "name": "rozet_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kazanma_tarihi": {
+          "name": "kazanma_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "kullanici_rozet_kullanici_idx": {
+          "name": "kullanici_rozet_kullanici_idx",
+          "columns": [
+            "kullanici_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "kullanici_rozetleri_kullanici_id_kullanicilar_id_fk": {
+          "name": "kullanici_rozetleri_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "kullanici_rozetleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "kullanici_rozetleri_rozet_id_rozetler_id_fk": {
+          "name": "kullanici_rozetleri_rozet_id_rozetler_id_fk",
+          "tableFrom": "kullanici_rozetleri",
+          "tableTo": "rozetler",
+          "columnsFrom": [
+            "rozet_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "kullanici_rozetleri_kullanici_id_rozet_id_pk": {
+          "columns": [
+            "kullanici_id",
+            "rozet_id"
+          ],
+          "name": "kullanici_rozetleri_kullanici_id_rozet_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "kullanicilar": {
+      "name": "kullanicilar",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ad_soyad": {
+          "name": "ad_soyad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rol": {
+          "name": "rol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'OGRENCI'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "kullanicilar_email_idx": {
+          "name": "kullanicilar_email_idx",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "kulupler": {
+      "name": "kulupler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ad": {
+          "name": "ad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "kategori": {
+          "name": "kategori",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dogrulama_durumu": {
+          "name": "dogrulama_durumu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'BEKLIYOR'"
+        },
+        "yonetici_id": {
+          "name": "yonetici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "kulupler_slug_idx": {
+          "name": "kulupler_slug_idx",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        },
+        "kulupler_dogrulama_idx": {
+          "name": "kulupler_dogrulama_idx",
+          "columns": [
+            "dogrulama_durumu"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "kulupler_yonetici_id_kullanicilar_id_fk": {
+          "name": "kulupler_yonetici_id_kullanicilar_id_fk",
+          "tableFrom": "kulupler",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "yonetici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "medya_icerikleri": {
+      "name": "medya_icerikleri",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "yukleyen_id": {
+          "name": "yukleyen_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tur": {
+          "name": "tur",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "r2_yolu": {
+          "name": "r2_yolu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "medya_etkinlik_tur_idx": {
+          "name": "medya_etkinlik_tur_idx",
+          "columns": [
+            "etkinlik_id",
+            "tur"
+          ],
+          "isUnique": false
+        },
+        "medya_expires_idx": {
+          "name": "medya_expires_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "medya_icerikleri_etkinlik_id_etkinlikler_id_fk": {
+          "name": "medya_icerikleri_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "medya_icerikleri",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "medya_icerikleri_yukleyen_id_kullanicilar_id_fk": {
+          "name": "medya_icerikleri_yukleyen_id_kullanicilar_id_fk",
+          "tableFrom": "medya_icerikleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "yukleyen_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "musaitlikler": {
+      "name": "musaitlikler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "gun": {
+          "name": "gun",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "baslangic_saati": {
+          "name": "baslangic_saati",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bitis_saati": {
+          "name": "bitis_saati",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "musaitlik_ogrenci_gun_idx": {
+          "name": "musaitlik_ogrenci_gun_idx",
+          "columns": [
+            "ogrenci_id",
+            "gun"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "musaitlikler_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "musaitlikler_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "musaitlikler",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "odul_talepleri": {
+      "name": "odul_talepleri",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "odul_id": {
+          "name": "odul_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kupon_kodu": {
+          "name": "kupon_kodu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "durum": {
+          "name": "durum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'AKTIF'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "odul_talep_kupon_idx": {
+          "name": "odul_talep_kupon_idx",
+          "columns": [
+            "kupon_kodu"
+          ],
+          "isUnique": true
+        },
+        "odul_talep_kullanici_idx": {
+          "name": "odul_talep_kullanici_idx",
+          "columns": [
+            "kullanici_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "odul_talepleri_kullanici_id_kullanicilar_id_fk": {
+          "name": "odul_talepleri_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "odul_talepleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "odul_talepleri_odul_id_oduller_id_fk": {
+          "name": "odul_talepleri_odul_id_oduller_id_fk",
+          "tableFrom": "odul_talepleri",
+          "tableTo": "oduller",
+          "columnsFrom": [
+            "odul_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "oduller": {
+      "name": "oduller",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ad": {
+          "name": "ad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sponsor": {
+          "name": "sponsor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "puan_bedeli": {
+          "name": "puan_bedeli",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stok": {
+          "name": "stok",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "son_kullanim_tarihi": {
+          "name": "son_kullanim_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "oduller_aktif_puan_idx": {
+          "name": "oduller_aktif_puan_idx",
+          "columns": [
+            "aktif",
+            "puan_bedeli"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ogrenci_ilgi_alanlari": {
+      "name": "ogrenci_ilgi_alanlari",
+      "columns": {
+        "ogrenci_id": {
+          "name": "ogrenci_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ilgi_alani_id": {
+          "name": "ilgi_alani_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "ogrenci_ilgi_ogrenci_idx": {
+          "name": "ogrenci_ilgi_ogrenci_idx",
+          "columns": [
+            "ogrenci_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ogrenci_ilgi_alanlari_ogrenci_id_ogrenci_profilleri_id_fk": {
+          "name": "ogrenci_ilgi_alanlari_ogrenci_id_ogrenci_profilleri_id_fk",
+          "tableFrom": "ogrenci_ilgi_alanlari",
+          "tableTo": "ogrenci_profilleri",
+          "columnsFrom": [
+            "ogrenci_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ogrenci_ilgi_alanlari_ilgi_alani_id_ilgi_alanlari_id_fk": {
+          "name": "ogrenci_ilgi_alanlari_ilgi_alani_id_ilgi_alanlari_id_fk",
+          "tableFrom": "ogrenci_ilgi_alanlari",
+          "tableTo": "ilgi_alanlari",
+          "columnsFrom": [
+            "ilgi_alani_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "ogrenci_ilgi_alanlari_ogrenci_id_ilgi_alani_id_pk": {
+          "columns": [
+            "ogrenci_id",
+            "ilgi_alani_id"
+          ],
+          "name": "ogrenci_ilgi_alanlari_ogrenci_id_ilgi_alani_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ogrenci_profilleri": {
+      "name": "ogrenci_profilleri",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ogrenci_no": {
+          "name": "ogrenci_no",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bolum": {
+          "name": "bolum",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ogrenci_profilleri_kullanici_id_kullanicilar_id_fk": {
+          "name": "ogrenci_profilleri_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "ogrenci_profilleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "organizator_profilleri": {
+      "name": "organizator_profilleri",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "birim": {
+          "name": "birim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "unvan": {
+          "name": "unvan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "organizator_profilleri_kullanici_id_kullanicilar_id_fk": {
+          "name": "organizator_profilleri_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "organizator_profilleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "puan_hareketleri": {
+      "name": "puan_hareketleri",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tur": {
+          "name": "tur",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "puan": {
+          "name": "puan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "referans_turu": {
+          "name": "referans_turu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "referans_id": {
+          "name": "referans_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "puan_kullanici_tarih_idx": {
+          "name": "puan_kullanici_tarih_idx",
+          "columns": [
+            "kullanici_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "puan_hareketleri_kullanici_id_kullanicilar_id_fk": {
+          "name": "puan_hareketleri_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "puan_hareketleri",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "rozetler": {
+      "name": "rozetler",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ad": {
+          "name": "ad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aciklama": {
+          "name": "aciklama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ikon": {
+          "name": "ikon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "yol_arkadasi_gruplari": {
+      "name": "yol_arkadasi_gruplari",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "etkinlik_id": {
+          "name": "etkinlik_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "olusturan_id": {
+          "name": "olusturan_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bulusma_noktasi": {
+          "name": "bulusma_noktasi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bulusma_tarihi": {
+          "name": "bulusma_tarihi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kapasite": {
+          "name": "kapasite",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "yol_grubu_etkinlik_tarih_idx": {
+          "name": "yol_grubu_etkinlik_tarih_idx",
+          "columns": [
+            "etkinlik_id",
+            "bulusma_tarihi"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "yol_arkadasi_gruplari_etkinlik_id_etkinlikler_id_fk": {
+          "name": "yol_arkadasi_gruplari_etkinlik_id_etkinlikler_id_fk",
+          "tableFrom": "yol_arkadasi_gruplari",
+          "tableTo": "etkinlikler",
+          "columnsFrom": [
+            "etkinlik_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "yol_arkadasi_gruplari_olusturan_id_kullanicilar_id_fk": {
+          "name": "yol_arkadasi_gruplari_olusturan_id_kullanicilar_id_fk",
+          "tableFrom": "yol_arkadasi_gruplari",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "olusturan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "yol_arkadasi_katilimlari": {
+      "name": "yol_arkadasi_katilimlari",
+      "columns": {
+        "grup_id": {
+          "name": "grup_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kullanici_id": {
+          "name": "kullanici_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "yol_arkadasi_katilimlari_grup_id_yol_arkadasi_gruplari_id_fk": {
+          "name": "yol_arkadasi_katilimlari_grup_id_yol_arkadasi_gruplari_id_fk",
+          "tableFrom": "yol_arkadasi_katilimlari",
+          "tableTo": "yol_arkadasi_gruplari",
+          "columnsFrom": [
+            "grup_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "yol_arkadasi_katilimlari_kullanici_id_kullanicilar_id_fk": {
+          "name": "yol_arkadasi_katilimlari_kullanici_id_kullanicilar_id_fk",
+          "tableFrom": "yol_arkadasi_katilimlari",
+          "tableTo": "kullanicilar",
+          "columnsFrom": [
+            "kullanici_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "yol_arkadasi_katilimlari_grup_id_kullanici_id_pk": {
+          "columns": [
+            "grup_id",
+            "kullanici_id"
+          ],
+          "name": "yol_arkadasi_katilimlari_grup_id_kullanici_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -1,18 +1,61 @@
+"use client";
+
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
+  BrainCircuit,
+  Building2,
   CalendarDays,
+  Gift,
+  Images,
   Leaf,
   MapPin,
+  Navigation,
+  ShieldCheck,
   Sparkles,
+  Trophy,
   UsersRound,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
+import { usePreferences } from "@/components/ui-preferences";
 import { etkinlikler } from "@/lib/demo-data";
 
 export default function Home() {
   const featured = etkinlikler[0];
+  const { locale } = usePreferences();
+  const copy = locale === "tr"
+    ? {
+        eyebrow: "Kampüsün iyilik ağı",
+        headlineTop: "Kampüste",
+        headlineBottom: "bir iz bırak.",
+        description: "İlgi alanlarına uygun gönüllülük fırsatlarını keşfet, başvurunu ve akademik katkını tek yerden takip et.",
+        discover: "Etkinlikleri keşfet",
+        proofStrong: "1.240+ öğrenci",
+        proof: "bu dönem gönüllü oldu",
+        aiEyebrow: "AI akıllı eşleştirme",
+        aiTitle: "Bu hafta sana özel 3 fırsat",
+        aiDescription: "Bölümün, müsait günlerin ve ilgi alanların birlikte değerlendirildi.",
+        allFeatures: "Tüm Kampüs+ özellikleri",
+        platformEyebrow: "Tek kampüs, tek iyilik ağı",
+        platformTitle: "Gönüllülüğün bütün yolculuğu burada",
+        platformDescription: "Başvurudan akademik krediye, puandan kampüs hikâyelerine kadar her rol için bağlantılı bir deneyim.",
+      }
+    : {
+        eyebrow: "The campus kindness network",
+        headlineTop: "Make your mark",
+        headlineBottom: "on campus.",
+        description: "Discover volunteering opportunities that fit your interests and track applications and academic impact in one place.",
+        discover: "Explore events",
+        proofStrong: "1,240+ students",
+        proof: "volunteered this term",
+        aiEyebrow: "AI smart matching",
+        aiTitle: "3 opportunities picked for you this week",
+        aiDescription: "Your department, availability and interests were evaluated together.",
+        allFeatures: "Explore all Campus+ features",
+        platformEyebrow: "One campus, one kindness network",
+        platformTitle: "The complete volunteering journey",
+        platformDescription: "A connected experience for every role—from applications and academic credit to rewards and campus stories.",
+      };
 
   return (
     <main>
@@ -22,20 +65,19 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow">
             <Sparkles aria-hidden="true" size={16} />
-            Kampüsün iyilik ağı
+            {copy.eyebrow}
           </p>
           <h1>
-            Kampüste
+            {copy.headlineTop}
             <br />
-            bir iz bırak.
+            {copy.headlineBottom}
           </h1>
           <div className="coral-stroke" aria-hidden="true" />
           <p className="hero-description">
-            İlgi alanlarına uygun gönüllülük fırsatlarını keşfet, başvurunu
-            takip et.
+            {copy.description}
           </p>
           <Link className="primary-button hero-button" href="#etkinlikler">
-            Etkinlikleri Keşfet
+            {copy.discover}
             <ArrowRight aria-hidden="true" size={21} />
           </Link>
           <div className="hero-proof" aria-label="Topluluk özeti">
@@ -45,8 +87,8 @@ export default function Home() {
               <i>SD</i>
             </span>
             <p>
-              <strong>1.240+ öğrenci</strong>
-              <span>bu dönem gönüllü oldu</span>
+              <strong>{copy.proofStrong}</strong>
+              <span>{copy.proof}</span>
             </p>
           </div>
         </div>
@@ -56,13 +98,14 @@ export default function Home() {
           <div className="paper-shape paper-sage" aria-hidden="true" />
           <div className="paper-shape paper-coral" aria-hidden="true" />
           <div className="dot-pattern" aria-hidden="true" />
-          <Image
+          <img
             className="hero-students"
             src="/images/student-collaboration.webp"
             alt="Bir dizüstü bilgisayar çevresinde birlikte çalışan dört üniversite öğrencisi"
             width={1536}
             height={1024}
-            priority
+            fetchPriority="high"
+            decoding="async"
           />
 
           <Link
@@ -122,6 +165,30 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="section-shell ai-match-section" aria-labelledby="ai-match-title">
+        <div className="ai-match-heading">
+          <span className="feature-icon coral"><BrainCircuit aria-hidden="true" /></span>
+          <div>
+            <p className="eyebrow">{copy.aiEyebrow}</p>
+            <h2 id="ai-match-title">{copy.aiTitle}</h2>
+            <p>{copy.aiDescription}</p>
+          </div>
+          <Link className="text-link" href="/kampus-plus#ai">
+            {copy.allFeatures} <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </div>
+        <div className="match-grid">
+          {etkinlikler.map((etkinlik, index) => (
+            <Link className="match-card paper-card" href={`/etkinlikler/${etkinlik.slug}`} key={etkinlik.slug}>
+              <span className="match-score">%{[96, 91, 87][index]} eşleşme</span>
+              <p>{index === 0 ? "Teknoloji · Çarşamba" : index === 1 ? "Çevre · Pazar" : "Eğitim · Cuma"}</p>
+              <h3>{etkinlik.ad}</h3>
+              <span><MapPin aria-hidden="true" size={15} /> {etkinlik.konum}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="section-shell events-section" id="etkinlikler">
         <div className="section-heading">
           <div>
@@ -176,6 +243,30 @@ export default function Home() {
                 </Link>
               </div>
             </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-shell platform-section">
+        <div className="platform-heading">
+          <p className="eyebrow">{copy.platformEyebrow}</p>
+          <h2>{copy.platformTitle}</h2>
+          <p>{copy.platformDescription}</p>
+        </div>
+        <div className="platform-grid">
+          {[
+            { href: "/akademik", icon: ShieldCheck, title: "Akademik etki", copy: "AKTS raporu ve dijital onay akışları" },
+            { href: "/liderlik", icon: Trophy, title: "Kampüs liderliği", copy: "Gönüllü, fakülte ve kulüp sıralamaları" },
+            { href: "/oduller", icon: Gift, title: "İyilik puanı", copy: "Sponsor kuponları ve deneyim ödülleri" },
+            { href: "/harita", icon: Navigation, title: "Harita & birlikte git", copy: "Konum, yol tarifi ve yol arkadaşı grupları" },
+            { href: "/hikayeler", icon: Images, title: "Hikâyeler & albüm", copy: "24 saatlik paylaşımlar ve dijital arşiv" },
+            { href: "/kulupler", icon: Building2, title: "Onaylı topluluklar", copy: "Kurumsal rozetli kulüp profilleri" },
+          ].map(({ href, icon: Icon, title, copy: featureCopy }) => (
+            <Link className="platform-card paper-card" href={href} key={href}>
+              <span><Icon aria-hidden="true" /></span>
+              <div><h3>{title}</h3><p>{featureCopy}</p></div>
+              <ArrowRight aria-hidden="true" size={18} />
+            </Link>
           ))}
         </div>
       </section>
