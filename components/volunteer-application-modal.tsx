@@ -5,9 +5,15 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { requestAi, type MotivationRewrite } from "@/lib/ai-client";
 
 export function VolunteerApplicationModal({
+  eventSlug,
   eventName,
+  applicantName,
+  applicantEmail,
 }: {
+  eventSlug: string;
   eventName: string;
+  applicantName: string;
+  applicantEmail: string;
 }) {
   const [open, setOpen] = useState(false);
   const [motivation, setMotivation] = useState("");
@@ -16,6 +22,7 @@ export function VolunteerApplicationModal({
   const [toast, setToast] = useState(false);
   const [aiAdvice, setAiAdvice] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -32,16 +39,39 @@ export function VolunteerApplicationModal({
     };
   }, [open]);
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (motivation.trim().length < 30) {
       setError("Motivasyon notunuz en az 30 karakter olmalıdır.");
       return;
     }
     setError("");
-    setSubmitted(true);
-    setToast(true);
-    window.setTimeout(() => setToast(false), 4200);
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/basvurular", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ eventSlug, eventName, motivation }),
+      });
+      const result = (await response.json()) as {
+        success: boolean;
+        message?: string;
+      };
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Başvuru kaydedilemedi.");
+      }
+      setSubmitted(true);
+      setToast(true);
+      window.setTimeout(() => setToast(false), 4200);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Başvuru kaydedilemedi. Lütfen yeniden deneyin.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function close() {
@@ -111,7 +141,9 @@ export function VolunteerApplicationModal({
                   <CheckCircle2 aria-hidden="true" size={33} />
                 </span>
                 <p className="eyebrow">Başvuru alındı</p>
-                <h2 id="application-title">Harika, Elif!</h2>
+                <h2 id="application-title">
+                  Harika, {applicantName.split(" ")[0] || "gönüllü"}!
+                </h2>
                 <p>
                   Başvurun organizatöre iletildi. Durumunu profilindeki
                   “Başvurularım” bölümünden canlı takip edebilirsin.
@@ -131,15 +163,15 @@ export function VolunteerApplicationModal({
                 <dl className="application-profile">
                   <div>
                     <dt>Ad soyad</dt>
-                    <dd>Elif Yılmaz</dd>
+                    <dd>{applicantName}</dd>
                   </div>
                   <div>
                     <dt>Bölüm</dt>
-                    <dd>Bilgisayar Mühendisliği</dd>
+                    <dd>Bölüm bilgisi bekleniyor</dd>
                   </div>
                   <div>
                     <dt>E-posta</dt>
-                    <dd>elif.yilmaz@ogr.edu.tr</dd>
+                    <dd>{applicantEmail}</dd>
                   </div>
                 </dl>
                 <form onSubmit={submit}>
@@ -174,8 +206,12 @@ export function VolunteerApplicationModal({
                     <button type="button" disabled={aiBusy} onClick={() => void improveMotivation()}>{aiBusy ? "Qwen düzenliyor…" : "Metnimi geliştir"}</button>
                     {aiAdvice && <p role="status">{aiAdvice}</p>}
                   </div>
-                  <button className="primary-button modal-submit" type="submit">
-                    Başvuruyu gönder
+                  <button
+                    className="primary-button modal-submit"
+                    type="submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? "Başvuru kaydediliyor…" : "Başvuruyu gönder"}
                     <Send aria-hidden="true" size={17} />
                   </button>
                 </form>

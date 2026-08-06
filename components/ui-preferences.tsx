@@ -36,10 +36,13 @@ export function UiPreferencesProvider({ children }: { children: ReactNode }) {
           ? "dark"
           : "light";
     const resolvedLocale = storedLocale === "en" ? "en" : "tr";
-    setTheme(resolvedTheme);
-    setLocaleState(resolvedLocale);
-    document.documentElement.dataset.theme = resolvedTheme;
-    document.documentElement.lang = resolvedLocale;
+    const timer = window.setTimeout(() => {
+      setTheme(resolvedTheme);
+      setLocaleState(resolvedLocale);
+      document.documentElement.dataset.theme = resolvedTheme;
+      document.documentElement.lang = resolvedLocale;
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function toggleTheme() {

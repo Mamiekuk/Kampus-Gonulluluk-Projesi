@@ -21,6 +21,7 @@ enum UlusalUluslararasi {
 enum BasvuruDurumu {
   DEGERLENDIRMEDE
   ONAYLANDI
+  YEDEK
   REDDEDILDI
 }
 

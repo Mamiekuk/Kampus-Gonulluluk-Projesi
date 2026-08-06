@@ -1,70 +1,100 @@
 "use client";
 
-import { Check, Clock3, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CheckCircle2, Clock3, RefreshCw, Save, UserCheck } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
-type Status = "DEGERLENDIRMEDE" | "ONAYLANDI" | "REDDEDILDI";
+export type ApplicationStatus =
+  | "DEGERLENDIRMEDE"
+  | "ONAYLANDI"
+  | "YEDEK"
+  | "REDDEDILDI";
 
-type Applicant = {
-  id: number;
+export type Applicant = {
+  id: string;
   name: string;
-  initials: string;
+  email: string;
   department: string;
   interests: string[];
   motivation: string;
-  date: string;
-  status: Status;
+  applicationDate: string;
+  status: ApplicationStatus;
+  approvedMinutes: number;
 };
 
-const initialApplicants: Applicant[] = [
-  {
-    id: 1,
-    name: "Deniz Kaya",
-    initials: "DK",
-    department: "Endüstri Mühendisliği",
-    interests: ["Yapay Zekâ", "Girişimcilik"],
-    motivation:
-      "Takım koordinasyonu deneyimimi sosyal etki odaklı bir çözüm geliştirmek için kullanmak istiyorum.",
-    date: "30 Tem 2026",
-    status: "DEGERLENDIRMEDE",
-  },
-  {
-    id: 2,
-    name: "Zeynep Arslan",
-    initials: "ZA",
-    department: "İletişim Tasarımı",
-    interests: ["Sanat", "Sosyal Sorumluluk"],
-    motivation:
-      "Proje sunumu, kullanıcı araştırması ve görsel hikâyeleştirme alanlarında ekibe katkı sunabilirim.",
-    date: "29 Tem 2026",
-    status: "DEGERLENDIRMEDE",
-  },
-  {
-    id: 3,
-    name: "Mert Özdemir",
-    initials: "MÖ",
-    department: "Bilgisayar Mühendisliği",
-    interests: ["Teknoloji", "Bilim"],
-    motivation:
-      "Makine öğrenmesi ve veri görselleştirme bilgimle hızlı bir prototip oluşturmak istiyorum.",
-    date: "28 Tem 2026",
-    status: "ONAYLANDI",
-  },
-];
+export type ApplicationSummary = {
+  total: number;
+  approved: number;
+  waiting: number;
+  waitlist: number;
+  hoursApproved: number;
+};
 
-const labels: Record<Status, string> = {
-  DEGERLENDIRMEDE: "Değerlendirmede",
+const labels: Record<ApplicationStatus, string> = {
+  DEGERLENDIRMEDE: "Beklemede",
   ONAYLANDI: "Onaylandı",
+  YEDEK: "Yedek",
   REDDEDILDI: "Reddedildi",
 };
 
+const filters: Array<["TUMU" | ApplicationStatus, string]> = [
+  ["TUMU", "Tümü"],
+  ["DEGERLENDIRMEDE", "Beklemede"],
+  ["ONAYLANDI", "Onaylandı"],
+  ["YEDEK", "Yedek"],
+  ["REDDEDILDI", "Reddedildi"],
+];
+
+function summarize(applicants: Applicant[]): ApplicationSummary {
+  return {
+    total: applicants.length,
+    approved: applicants.filter((item) => item.status === "ONAYLANDI").length,
+    waiting: applicants.filter((item) => item.status === "DEGERLENDIRMEDE").length,
+    waitlist: applicants.filter((item) => item.status === "YEDEK").length,
+    hoursApproved:
+      applicants.reduce((total, item) => total + item.approvedMinutes, 0) / 60,
+  };
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toLocaleUpperCase("tr-TR");
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("tr-TR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(date);
+}
+
+type ApiResult = {
+  success: boolean;
+  message?: string;
+  data?: { applications: Applicant[] };
+};
+
 export function ApplicationTable({
-  onStatusChange,
+  onSummaryChange,
+  onMessage,
 }: {
-  onStatusChange: (message: string, approvedCount: number) => void;
+  onSummaryChange: (summary: ApplicationSummary) => void;
+  onMessage: (message: string) => void;
 }) {
-  const [applicants, setApplicants] = useState(initialApplicants);
-  const [filter, setFilter] = useState<"TUMU" | Status>("TUMU");
+  const [applicants, setApplicants] = useState<Applicant[]>([]);
+  const [filter, setFilter] = useState<"TUMU" | ApplicationStatus>("TUMU");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState("");
+  const [hours, setHours] = useState<Record<string, number>>({});
+
   const visible = useMemo(
     () =>
       filter === "TUMU"
@@ -73,29 +103,120 @@ export function ApplicationTable({
     [applicants, filter],
   );
 
-  function updateStatus(applicant: Applicant, status: Status) {
-    const next = applicants.map((item) =>
-      item.id === applicant.id ? { ...item, status } : item,
-    );
-    setApplicants(next);
-    const approvedCount = next.filter((item) => item.status === "ONAYLANDI").length;
-    onStatusChange(
-      `${applicant.name} başvurusu ${status === "ONAYLANDI" ? "onaylandı" : "reddedildi"}; öğrenciye bildirim gönderildi.`,
-      approvedCount,
-    );
+  async function loadApplications() {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/organizasyon/basvurular", {
+        headers: { accept: "application/json" },
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message ?? "Başvurular yüklenemedi.");
+      }
+      setApplicants(result.data.applications);
+      setHours(
+        Object.fromEntries(
+          result.data.applications.map((item) => [
+            item.id,
+            item.approvedMinutes > 0 ? item.approvedMinutes / 60 : 4,
+          ]),
+        ),
+      );
+      onSummaryChange(summarize(result.data.applications));
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Başvurular yüklenemedi.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadApplications(), 0);
+    // This screen has one selected event, so it only loads once on entry.
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function updateStatus(applicant: Applicant, status: ApplicationStatus) {
+    setBusyId(applicant.id);
+    setError("");
+    try {
+      const response = await fetch("/api/organizasyon/basvurular", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "status",
+          applicationId: applicant.id,
+          status,
+        }),
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Başvuru durumu güncellenemedi.");
+      }
+      const next = applicants.map((item) =>
+        item.id === applicant.id ? { ...item, status } : item,
+      );
+      setApplicants(next);
+      onSummaryChange(summarize(next));
+      onMessage(`${applicant.name}: ${labels[status]}`);
+    } catch (updateError) {
+      setError(
+        updateError instanceof Error
+          ? updateError.message
+          : "Başvuru durumu güncellenemedi.",
+      );
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function approveAttendance(applicant: Applicant) {
+    const selectedHours = hours[applicant.id] ?? 4;
+    setBusyId(applicant.id);
+    setError("");
+    try {
+      const response = await fetch("/api/organizasyon/basvurular", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "attendance",
+          applicationId: applicant.id,
+          minutes: Math.round(selectedHours * 60),
+        }),
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok || !result.success) {
+        throw new Error(result.message ?? "Gönüllülük saati onaylanamadı.");
+      }
+      const next = applicants.map((item) =>
+        item.id === applicant.id
+          ? { ...item, approvedMinutes: Math.round(selectedHours * 60) }
+          : item,
+      );
+      setApplicants(next);
+      onSummaryChange(summarize(next));
+      onMessage(`${applicant.name} için ${selectedHours} saat onaylandı.`);
+    } catch (attendanceError) {
+      setError(
+        attendanceError instanceof Error
+          ? attendanceError.message
+          : "Gönüllülük saati onaylanamadı.",
+      );
+    } finally {
+      setBusyId("");
+    }
   }
 
   return (
     <div className="applications-table-wrap">
       <div className="table-filters" aria-label="Başvuru filtreleri">
-        {(
-          [
-            ["TUMU", "Tümü"],
-            ["DEGERLENDIRMEDE", "Değerlendirmede"],
-            ["ONAYLANDI", "Onaylanan"],
-            ["REDDEDILDI", "Reddedilen"],
-          ] as const
-        ).map(([value, label]) => (
+        {filters.map(([value, label]) => (
           <button
             key={value}
             className={filter === value ? "is-active" : ""}
@@ -106,69 +227,132 @@ export function ApplicationTable({
           </button>
         ))}
       </div>
-      <div className="application-table" role="table" aria-label="Gönüllü başvuruları">
-        <div className="table-row table-head" role="row">
-          <span role="columnheader">Öğrenci</span>
-          <span role="columnheader">İlgi alanları</span>
-          <span role="columnheader">Motivasyon</span>
-          <span role="columnheader">Başvuru</span>
-          <span role="columnheader">İşlem</span>
+
+      {error && (
+        <div className="dashboard-inline-error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => void loadApplications()}>
+            <RefreshCw aria-hidden="true" size={16} /> Yeniden dene
+          </button>
         </div>
-        {visible.map((applicant) => (
-          <div className="table-row" role="row" key={applicant.id}>
-            <div className="student-cell" role="cell" data-label="Öğrenci">
-              <span className="student-avatar">{applicant.initials}</span>
-              <p>
-                <strong>{applicant.name}</strong>
-                <span>{applicant.department}</span>
-              </p>
-            </div>
-            <div className="applicant-interests" role="cell" data-label="İlgi alanları">
-              {applicant.interests.map((interest) => (
-                <span className="soft-tag" key={interest}>
-                  {interest}
+      )}
+
+      {loading ? (
+        <div className="applications-loading" role="status">
+          <span />
+          Başvurular yükleniyor…
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="applications-empty-state">
+          Bu durumda bir başvuru bulunmuyor.
+        </div>
+      ) : (
+        <div className="application-card-list" aria-label="Gönüllü başvuruları">
+          {visible.map((applicant) => (
+            <article className="application-manage-card" key={applicant.id}>
+              <div className="application-person">
+                <span className="student-avatar" aria-hidden="true">
+                  {initials(applicant.name)}
                 </span>
-              ))}
-            </div>
-            <p className="motivation-cell" role="cell" data-label="Motivasyon">
-              {applicant.motivation}
-            </p>
-            <div className="date-cell" role="cell" data-label="Başvuru tarihi">
-              <Clock3 aria-hidden="true" size={15} />
-              {applicant.date}
-              <span className={`status-pill ${applicant.status.toLowerCase()}`}>
-                {labels[applicant.status]}
-              </span>
-            </div>
-            <div className="application-actions" role="cell" data-label="İşlem">
-              {applicant.status === "DEGERLENDIRMEDE" ? (
-                <>
-                  <button
-                    className="approve-button"
-                    type="button"
-                    aria-label={`${applicant.name} başvurusunu onayla`}
-                    onClick={() => updateStatus(applicant, "ONAYLANDI")}
+                <div>
+                  <div className="application-person-title">
+                    <h3>{applicant.name}</h3>
+                    <span className={`status-pill ${applicant.status.toLowerCase()}`}>
+                      {labels[applicant.status]}
+                    </span>
+                  </div>
+                  <p>{applicant.department}</p>
+                  <a href={`mailto:${applicant.email}`}>{applicant.email}</a>
+                </div>
+              </div>
+
+              <div className="application-context">
+                <div className="applicant-interests">
+                  {applicant.interests.map((interest) => (
+                    <span className="soft-tag" key={interest}>
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+                <p className="application-motivation">{applicant.motivation}</p>
+                <span className="application-date">
+                  <Clock3 aria-hidden="true" size={15} />
+                  {formatDate(applicant.applicationDate)} tarihinde başvurdu
+                </span>
+              </div>
+
+              <div className="application-controls">
+                <label>
+                  Başvuru durumu
+                  <select
+                    value={applicant.status}
+                    disabled={busyId === applicant.id}
+                    onChange={(event) =>
+                      void updateStatus(
+                        applicant,
+                        event.target.value as ApplicationStatus,
+                      )
+                    }
                   >
-                    <Check aria-hidden="true" size={16} />
-                    Onayla
-                  </button>
-                  <button
-                    className="reject-button"
-                    type="button"
-                    aria-label={`${applicant.name} başvurusunu reddet`}
-                    onClick={() => updateStatus(applicant, "REDDEDILDI")}
-                  >
-                    <X aria-hidden="true" size={16} />
-                    Reddet
-                  </button>
-                </>
-              ) : (
-                <span className="processed-label">İşlem tamamlandı</span>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+                    <option value="DEGERLENDIRMEDE">Beklemede</option>
+                    <option value="ONAYLANDI">Onaylandı</option>
+                    <option value="YEDEK">Yedek</option>
+                    <option value="REDDEDILDI">Reddedildi</option>
+                  </select>
+                </label>
+
+                {applicant.status === "ONAYLANDI" && (
+                  <div className="attendance-control">
+                    <div>
+                      <UserCheck aria-hidden="true" size={19} />
+                      <span>
+                        <strong>Yoklama ve saat onayı</strong>
+                        <small>
+                          {applicant.approvedMinutes > 0
+                            ? `${applicant.approvedMinutes / 60} saat doğrulandı`
+                            : "Etkinlik sonrası katılımı doğrula"}
+                        </small>
+                      </span>
+                    </div>
+                    <label>
+                      <span>Saat</span>
+                      <input
+                        type="number"
+                        min="0.5"
+                        max="16"
+                        step="0.5"
+                        value={hours[applicant.id] ?? 4}
+                        disabled={busyId === applicant.id}
+                        onChange={(event) =>
+                          setHours((current) => ({
+                            ...current,
+                            [applicant.id]: Number(event.target.value),
+                          }))
+                        }
+                      />
+                    </label>
+                    <button
+                      className="approve-hours-button"
+                      type="button"
+                      disabled={busyId === applicant.id}
+                      onClick={() => void approveAttendance(applicant)}
+                    >
+                      {applicant.approvedMinutes > 0 ? (
+                        <Save aria-hidden="true" size={16} />
+                      ) : (
+                        <CheckCircle2 aria-hidden="true" size={16} />
+                      )}
+                      {applicant.approvedMinutes > 0
+                        ? "Saati güncelle"
+                        : "Saatleri onayla"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

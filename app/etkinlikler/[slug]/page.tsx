@@ -15,6 +15,7 @@ import { SiteHeader } from "@/components/site-header";
 import { VolunteerApplicationModal } from "@/components/volunteer-application-modal";
 import { VolunteerCapacityBar } from "@/components/volunteer-capacity-bar";
 import { etkinlikler } from "@/lib/demo-data";
+import { getChatGPTUser } from "@/app/chatgpt-auth";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -28,6 +29,7 @@ export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const event = etkinlikler.find((item) => item.slug === slug);
   if (!event) notFound();
+  const user = await getChatGPTUser();
 
   return (
     <main>
@@ -76,7 +78,12 @@ export default async function EventDetailPage({ params }: PageProps) {
               dolu={event.dolu}
               kontenjan={event.kontenjan}
             />
-            <VolunteerApplicationModal eventName={event.ad} />
+            <VolunteerApplicationModal
+              eventSlug={event.slug}
+              eventName={event.ad}
+              applicantName={user?.displayName ?? "Öğrenci"}
+              applicantEmail={user?.email ?? "Giriş yapmanız gerekiyor"}
+            />
             <p className="privacy-note">
               Başvurunda yalnızca profil bilgilerin ve motivasyon notun paylaşılır.
             </p>

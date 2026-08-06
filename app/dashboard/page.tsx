@@ -4,25 +4,40 @@ import {
   CalendarRange,
   CheckCircle2,
   ChevronDown,
+  ClipboardCheck,
+  Clock3,
   Plus,
-  TrendingUp,
   UserRoundCheck,
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import {
+  ApplicationTable,
+  type ApplicationSummary,
+} from "@/components/dashboard/application-table";
 import { SiteHeader } from "@/components/site-header";
-import { ApplicationTable } from "@/components/dashboard/application-table";
+
+const emptySummary: ApplicationSummary = {
+  total: 0,
+  approved: 0,
+  waiting: 0,
+  waitlist: 0,
+  hoursApproved: 0,
+};
 
 export default function DashboardPage() {
-  const [approved, setApproved] = useState(8);
+  const [summary, setSummary] = useState(emptySummary);
   const [toast, setToast] = useState("");
 
-  function handleStatus(message: string, localApprovedCount: number) {
-    setApproved(7 + localApprovedCount);
+  const handleSummary = useCallback((next: ApplicationSummary) => {
+    setSummary(next);
+  }, []);
+
+  const handleMessage = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 4600);
-  }
+  }, []);
 
   return (
     <main>
@@ -30,11 +45,11 @@ export default function DashboardPage() {
       <div className="dashboard-shell">
         <section className="dashboard-heading">
           <div>
-            <p className="eyebrow">Organizatör paneli</p>
+            <p className="eyebrow">Kulüp &amp; STK yönetim paneli</p>
             <h1>Etkiyi birlikte yönet.</h1>
             <p>
-              Etkinliklerini, gönüllü başvurularını ve kontenjan durumunu tek
-              ekrandan takip et.
+              Başvuruları değerlendir, yoklamayı tamamla ve gönüllülük
+              saatlerini tek ekrandan doğrula.
             </p>
           </div>
           <Link className="primary-button" href="/etkinlikler/yeni">
@@ -43,32 +58,45 @@ export default function DashboardPage() {
           </Link>
         </section>
 
-        <section className="metric-grid" aria-label="Organizatör özeti">
+        <nav className="dashboard-quick-nav" aria-label="Hızlı erişim">
+          <a href="#ozet">
+            <CalendarRange aria-hidden="true" size={18} /> Özet
+          </a>
+          <a href="#basvurular">
+            <UsersRound aria-hidden="true" size={18} /> Başvurular
+          </a>
+          <a href="#yoklama">
+            <ClipboardCheck aria-hidden="true" size={18} /> Yoklama &amp; saat
+          </a>
+          <Link href="/etkinlikler/yeni">
+            <Plus aria-hidden="true" size={18} /> Etkinlik oluştur
+          </Link>
+        </nav>
+
+        <section id="ozet" className="metric-grid" aria-label="Organizatör özeti">
           <article className="metric-card paper-card">
             <span className="metric-icon blue">
-              <CalendarRange aria-hidden="true" />
-            </span>
-            <p>Yayındaki etkinlik</p>
-            <strong>4</strong>
-            <span className="metric-trend">Bu ay +1</span>
-          </article>
-          <article className="metric-card paper-card">
-            <span className="metric-icon coral">
               <UsersRound aria-hidden="true" />
             </span>
             <p>Toplam başvuru</p>
-            <strong>38</strong>
-            <span className="metric-trend">
-              <TrendingUp aria-hidden="true" size={13} /> %18 artış
-            </span>
+            <strong>{summary.total}</strong>
+            <span className="metric-trend">{summary.waiting} başvuru bekliyor</span>
           </article>
           <article className="metric-card paper-card">
             <span className="metric-icon sage">
               <UserRoundCheck aria-hidden="true" />
             </span>
             <p>Onaylanan gönüllü</p>
-            <strong>{approved}</strong>
-            <span className="metric-trend">12 açık kontenjan</span>
+            <strong>{summary.approved}</strong>
+            <span className="metric-trend">{summary.waitlist} kişi yedekte</span>
+          </article>
+          <article className="metric-card paper-card">
+            <span className="metric-icon coral">
+              <Clock3 aria-hidden="true" />
+            </span>
+            <p>Doğrulanan saat</p>
+            <strong>{summary.hoursApproved.toLocaleString("tr-TR")}</strong>
+            <span className="metric-trend">Tek tıkla güncellenir</span>
           </article>
         </section>
 
@@ -91,27 +119,39 @@ export default function DashboardPage() {
           <div className="event-occupancy">
             <div>
               <span>Gönüllü doluluğu</span>
-              <strong>{approved} / 12</strong>
+              <strong>{summary.approved} / 12</strong>
             </div>
             <div className="capacity-large-track">
-              <i style={{ width: `${Math.min(100, (approved / 12) * 100)}%` }} />
+              <i
+                style={{
+                  width: `${Math.min(100, (summary.approved / 12) * 100)}%`,
+                }}
+              />
             </div>
-            <span>{Math.max(0, 12 - approved)} kişilik yer kaldı</span>
+            <span>{Math.max(0, 12 - summary.approved)} kişilik yer kaldı</span>
           </div>
         </section>
 
-        <section className="dashboard-applications">
+        <section id="basvurular" className="dashboard-applications">
+          <span id="yoklama" className="section-anchor" aria-hidden="true" />
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Gönüllü başvuruları</p>
-              <h2>Ekibini oluştur</h2>
+              <p className="eyebrow">Başvuru yönetimi &amp; yoklama</p>
+              <h2>Ekibini oluştur.</h2>
+              <p className="dashboard-section-copy">
+                Durumu Beklemede, Onaylandı veya Yedek olarak güncelle. Etkinlik
+                bitince onaylı gönüllülerin katılım saatlerini doğrula.
+              </p>
             </div>
             <span className="live-label">
               <i />
-              Yeni başvurular canlı gelir
+              Başvurular canlı güncellenir
             </span>
           </div>
-          <ApplicationTable onStatusChange={handleStatus} />
+          <ApplicationTable
+            onSummaryChange={handleSummary}
+            onMessage={handleMessage}
+          />
         </section>
       </div>
 

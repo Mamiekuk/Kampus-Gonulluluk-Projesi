@@ -158,7 +158,7 @@ export const gonulluBasvurulari = sqliteTable(
       .references(() => etkinlikler.id, { onDelete: "cascade" }),
     motivasyonNotu: text("motivasyon_notu").notNull(),
     durum: text("durum", {
-      enum: ["DEGERLENDIRMEDE", "ONAYLANDI", "REDDEDILDI"],
+      enum: ["DEGERLENDIRMEDE", "ONAYLANDI", "YEDEK", "REDDEDILDI"],
     })
       .notNull()
       .default("DEGERLENDIRMEDE"),

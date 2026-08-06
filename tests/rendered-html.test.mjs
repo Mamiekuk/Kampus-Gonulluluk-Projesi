@@ -85,6 +85,76 @@ test("protects AI operations from anonymous requests", async () => {
   assert.equal(response.status, 401);
 });
 
+test("protects volunteer and organizer application APIs", async () => {
+  const worker = await loadWorker();
+  const [studentResponse, organizerResponse] = await Promise.all([
+    worker.fetch(
+      new Request("http://localhost/api/basvurular", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          eventSlug: "yapay-zeka-ile-iyilik-hackathonu",
+          eventName: "Yapay Zekâ ile İyilik Hackathonu",
+          motivation: "Toplumsal fayda için gönüllü olarak katkı sunmak istiyorum.",
+        }),
+      }),
+      runtimeEnv(),
+      executionContext,
+    ),
+    worker.fetch(
+      new Request("http://localhost/api/organizasyon/basvurular"),
+      runtimeEnv(),
+      executionContext,
+    ),
+  ]);
+
+  assert.equal(studentResponse.status, 401);
+  assert.equal(organizerResponse.status, 401);
+});
+
+test("renders mobile organizer management and social sharing surfaces", async () => {
+  const worker = await loadWorker();
+  const signedInHeaders = {
+    accept: "text/html",
+    "oai-authenticated-user-email": "organizator@universite.edu.tr",
+  };
+  const [dashboardResponse, storiesResponse, rewardsResponse] = await Promise.all([
+    worker.fetch(
+      new Request("http://localhost/dashboard", { headers: signedInHeaders }),
+      runtimeEnv(),
+      executionContext,
+    ),
+    worker.fetch(
+      new Request("http://localhost/hikayeler", { headers: signedInHeaders }),
+      runtimeEnv(),
+      executionContext,
+    ),
+    worker.fetch(
+      new Request("http://localhost/oduller", { headers: signedInHeaders }),
+      runtimeEnv(),
+      executionContext,
+    ),
+  ]);
+
+  assert.equal(dashboardResponse.status, 200);
+  assert.equal(storiesResponse.status, 200);
+  assert.equal(rewardsResponse.status, 200);
+
+  const dashboardHtml = await dashboardResponse.text();
+  assert.match(dashboardHtml, /Kulüp &amp; STK yönetim paneli/);
+  assert.match(dashboardHtml, /Başvuru yönetimi &amp; yoklama/);
+  assert.match(dashboardHtml, /Yoklama &amp; saat/);
+
+  const storiesHtml = await storiesResponse.text();
+  assert.match(storiesHtml, /Tamamlanan projeler/);
+  assert.match(storiesHtml, /Instagram Story/);
+  assert.match(storiesHtml, /LinkedIn/);
+
+  const rewardsHtml = await rewardsResponse.text();
+  assert.match(rewardsHtml, /Kazanılan rozetler/);
+  assert.match(rewardsHtml, /Instagram Story/);
+});
+
 test("routes event drafts through the configured Qwen model", async () => {
   const worker = await loadWorker();
   const originalFetch = globalThis.fetch;
