@@ -22,6 +22,7 @@ import { SiteHeader } from "@/components/site-header";
 import { usePreferences } from "@/components/ui-preferences";
 import { requestAi, type EventMatch } from "@/lib/ai-client";
 import { etkinlikler } from "@/lib/demo-data";
+import { AiGoodnessAssistant } from "@/components/ai-goodness-assistant";
 
 const defaultMatches = Object.fromEntries(
   etkinlikler.map((event, index) => [
@@ -243,6 +244,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <AiGoodnessAssistant />
 
       <section className="section-shell events-section" id="etkinlikler">
         <div className="section-heading">

@@ -198,6 +198,99 @@ export const bildirimler = sqliteTable(
   ],
 );
 
+export const etkinlikDegerlendirmeleri = sqliteTable(
+  "etkinlik_degerlendirmeleri",
+  {
+    id: text("id").primaryKey(),
+    ogrenciId: text("ogrenci_id")
+      .notNull()
+      .references(() => ogrenciProfilleri.id, { onDelete: "cascade" }),
+    etkinlikId: text("etkinlik_id")
+      .notNull()
+      .references(() => etkinlikler.id, { onDelete: "cascade" }),
+    organizasyonPuani: integer("organizasyon_puani").notNull(),
+    ortamPuani: integer("ortam_puani").notNull(),
+    yorum: text("yorum").notNull(),
+    anonim: integer("anonim", { mode: "boolean" }).notNull().default(true),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("degerlendirme_ogrenci_etkinlik_idx").on(
+      table.ogrenciId,
+      table.etkinlikId,
+    ),
+    index("degerlendirme_etkinlik_tarih_idx").on(
+      table.etkinlikId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const topluDuyurular = sqliteTable(
+  "toplu_duyurular",
+  {
+    id: text("id").primaryKey(),
+    etkinlikId: text("etkinlik_id")
+      .notNull()
+      .references(() => etkinlikler.id, { onDelete: "cascade" }),
+    organizatorId: text("organizator_id")
+      .notNull()
+      .references(() => organizatorProfilleri.id, { onDelete: "cascade" }),
+    baslik: text("baslik").notNull(),
+    mesaj: text("mesaj").notNull(),
+    kanallar: text("kanallar").notNull(),
+    whatsappDavetLinki: text("whatsapp_davet_linki"),
+    aliciSayisi: integer("alici_sayisi").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("toplu_duyuru_organizator_tarih_idx").on(
+      table.organizatorId,
+      table.createdAt,
+    ),
+    index("toplu_duyuru_etkinlik_idx").on(table.etkinlikId),
+  ],
+);
+
+export const kampusGonderileri = sqliteTable(
+  "kampus_gonderileri",
+  {
+    id: text("id").primaryKey(),
+    yukleyenId: text("yukleyen_id")
+      .notNull()
+      .references(() => kullanicilar.id, { onDelete: "cascade" }),
+    etkinlikId: text("etkinlik_id").references(() => etkinlikler.id, {
+      onDelete: "set null",
+    }),
+    etkinlikAdi: text("etkinlik_adi").notNull(),
+    deneyim: text("deneyim").notNull(),
+    fotoYolu: text("foto_yolu"),
+    anonim: integer("anonim", { mode: "boolean" }).notNull().default(false),
+    becerilerJson: text("beceriler_json"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("kampus_gonderi_tarih_idx").on(table.createdAt),
+    index("kampus_gonderi_etkinlik_idx").on(table.etkinlikId),
+  ],
+);
+
+export const kullaniciBecerileri = sqliteTable(
+  "kullanici_becerileri",
+  {
+    kullaniciId: text("kullanici_id")
+      .notNull()
+      .references(() => kullanicilar.id, { onDelete: "cascade" }),
+    beceri: text("beceri").notNull(),
+    kaynakEtkinlik: text("kaynak_etkinlik").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    primaryKey({ columns: [table.kullaniciId, table.beceri] }),
+    index("kullanici_beceri_kullanici_idx").on(table.kullaniciId),
+  ],
+);
+
 export const musaitlikler = sqliteTable(
   "musaitlikler",
   {

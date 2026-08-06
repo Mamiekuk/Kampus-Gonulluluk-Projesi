@@ -1,14 +1,38 @@
 "use client";
 
 import { Check, CheckCircle2, Plus, Save, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { interestOptions } from "@/lib/demo-data";
 
 export function InterestMultiSelect() {
   const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
   const savedTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetch("/api/profil/ilgi-alanlari")
+        .then(async (response) => {
+          const result = await response.json() as {
+            success: boolean;
+            data?: { interests: string[] };
+            message?: string;
+          };
+          if (!response.ok || !result.success || !result.data) {
+            throw new Error(result.message ?? "İlgi alanları yüklenemedi.");
+          }
+          setSelected(result.data.interests);
+        })
+        .catch((loadError) => {
+          setError(loadError instanceof Error ? loadError.message : "İlgi alanları yüklenemedi.");
+        })
+        .finally(() => setBusy(false));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function toggle(option: string) {
     setSaved(false);
@@ -19,11 +43,33 @@ export function InterestMultiSelect() {
     );
   }
 
-  function saveInterests() {
-    setOpen(false);
-    setSaved(true);
-    if (savedTimer.current) window.clearTimeout(savedTimer.current);
-    savedTimer.current = window.setTimeout(() => setSaved(false), 4200);
+  async function saveInterests() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/profil/ilgi-alanlari", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ interests: selected }),
+      });
+      const result = await response.json() as {
+        success: boolean;
+        data?: { interests: string[] };
+        message?: string;
+      };
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message ?? "İlgi alanları kaydedilemedi.");
+      }
+      setSelected(result.data.interests);
+      setOpen(false);
+      setSaved(true);
+      if (savedTimer.current) window.clearTimeout(savedTimer.current);
+      savedTimer.current = window.setTimeout(() => setSaved(false), 4200);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "İlgi alanları kaydedilemedi.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -44,6 +90,7 @@ export function InterestMultiSelect() {
         <button
           className="add-interest"
           type="button"
+          disabled={busy}
           aria-expanded={open}
           aria-controls="interest-options"
           onClick={() => setOpen((value) => !value)}
@@ -93,12 +140,15 @@ export function InterestMultiSelect() {
         <button
           className="primary-button compact-button"
           type="button"
-          onClick={saveInterests}
+          disabled={busy}
+          onClick={() => void saveInterests()}
         >
           <Save aria-hidden="true" size={16} />
-          Değişiklikleri kaydet
+          {busy ? "Kaydediliyor…" : "Değişiklikleri kaydet"}
         </button>
       </div>
+
+      {error && <p className="interest-save-error" role="alert">{error}</p>}
 
       {saved && (
         <p className="interest-saved-message" role="status">

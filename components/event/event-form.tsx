@@ -87,6 +87,7 @@ export function EventForm() {
   const [draftReady, setDraftReady] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState("");
+  const [aiMaterials, setAiMaterials] = useState<string[]>([]);
   const autoId = useMemo(() => generatedId(), []);
   const {
     register,
@@ -192,6 +193,7 @@ export function EventForm() {
       setValue("gonulluKontenjani", draft.capacity, { shouldDirty: true });
       setValue("ciktiAciklamasi", draft.description, { shouldDirty: true });
       setUnitQuery("");
+      setAiMaterials(draft.materials);
       setDraftReady(true);
     } catch (error) {
       setAiError(error instanceof Error ? error.message : "Yapay zekâ taslağı oluşturulamadı.");
@@ -231,14 +233,14 @@ export function EventForm() {
         <div>
           <p className="eyebrow">AI etkinlik taslağı</p>
           <h2 id="event-ai-title">Fikri yaz, taslağı birlikte kuralım.</h2>
-          <p>Birkaç anahtar kelime gir; etkinlik adı, açıklaması, gönüllü profili ve temel alanlar otomatik hazırlansın.</p>
+          <p>Fikrini doğal dille yaz; ilan başlığı, açıklaması, kontenjanı ve gerekli malzemeler otomatik hazırlansın.</p>
         </div>
         <label>
           <span>Anahtar kelimeler</span>
           <input value={aiKeywords} onChange={(event) => { setAiKeywords(event.target.value); setDraftReady(false); setAiError(""); }} placeholder="ör. çevre, hafta sonu, takım" />
         </label>
         <button className="primary-button" type="button" disabled={aiBusy} onClick={() => void generateAiDraft()}><Sparkles aria-hidden="true" size={17} /> {aiBusy ? "Qwen hazırlıyor…" : "Taslak oluştur"}</button>
-        {draftReady && <p className="ai-draft-success" role="status"><CheckCircle2 aria-hidden="true" size={16} /> Taslak Qwen modeliyle forma aktarıldı. Yayınlamadan önce alanları gözden geçir.</p>}
+        {draftReady && <div className="ai-draft-result" role="status"><p className="ai-draft-success"><CheckCircle2 aria-hidden="true" size={16} /> Taslak Qwen modeliyle forma aktarıldı. Yayınlamadan önce alanları gözden geçir.</p>{aiMaterials.length > 0 && <div><strong>Gerekli malzemeler</strong><ul>{aiMaterials.map((material) => <li key={material}>{material}</li>)}</ul></div>}</div>}
         {aiError && <p className="ai-draft-error" role="alert">{aiError}</p>}
       </section>
       <aside className="step-sidebar">

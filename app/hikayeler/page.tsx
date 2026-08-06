@@ -3,6 +3,7 @@ import { Clock3, Images, Play, Upload } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SocialShareButtons } from "@/components/social-share-buttons";
 import { stories } from "@/lib/platform-data";
+import { CampusFeed } from "@/components/campus-feed";
 
 export const metadata: Metadata = { title: "Kampüs Hikâyeleri & Albüm" };
 
@@ -59,6 +60,8 @@ export default function StoriesPage() {
             </article>
           ))}
         </section>
+
+        <CampusFeed />
 
         <section className="album-section">
           <div className="section-heading">

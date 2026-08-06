@@ -4,6 +4,7 @@ export type EventDraft = {
   capacity: number;
   description: string;
   tags: string[];
+  materials: string[];
 };
 
 export type MotivationRewrite = {
@@ -17,6 +18,16 @@ export type EventMatch = {
   reason: string;
 };
 
+export type AssistantAnswer = {
+  answer: string;
+  suggestions: Array<{ slug: string; name: string; reason: string }>;
+};
+
+export type SkillExtraction = {
+  skills: string[];
+  summary: string;
+};
+
 type AiResponse<T> = {
   success: boolean;
   data?: T;
@@ -25,7 +36,12 @@ type AiResponse<T> = {
 };
 
 export async function requestAi<T>(
-  task: "event_draft" | "motivation_rewrite" | "event_match",
+  task:
+    | "event_draft"
+    | "motivation_rewrite"
+    | "event_match"
+    | "assistant_chat"
+    | "skill_extract",
   input: Record<string, unknown>,
 ): Promise<T> {
   const response = await fetch("/api/yapay-zeka", {

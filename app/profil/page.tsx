@@ -3,6 +3,8 @@ import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { SiteHeader } from "@/components/site-header";
 import { ApplicationHistory } from "@/components/profile/application-history";
 import { InterestMultiSelect } from "@/components/profile/interest-multi-select";
+import { EventFeedback } from "@/components/profile/event-feedback";
+import { SkillInsights } from "@/components/profile/skill-insights";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +114,11 @@ export default async function ProfilePage() {
             </div>
           </div>
           <ApplicationHistory />
+        </section>
+
+        <section className="profile-growth-grid">
+          <EventFeedback />
+          <SkillInsights />
         </section>
       </div>
     </main>

@@ -83,10 +83,10 @@ export const rewards = [
 ] as const;
 
 export const campusLocations = [
-  { id: "muh", ad: "Mühendislik Fakültesi", etkinlik: "AI ile İyilik Hackathonu", x: 70, y: 28, zaman: "Çarşamba 10.00" },
-  { id: "kut", ad: "Merkez Kütüphane", etkinlik: "Çocuklar İçin Kodlama", x: 31, y: 42, zaman: "Cuma 13.30" },
-  { id: "cim", ad: "Kampüs Çim Alanı", etkinlik: "Sıfır Atık Pikniği", x: 53, y: 70, zaman: "Cumartesi 11.00" },
-  { id: "salon", ad: "Konferans Salonu", etkinlik: "Sosyal Etki Buluşması", x: 80, y: 74, zaman: "Pazartesi 17.00" },
+  { id: "muh", ad: "Mühendislik Fakültesi", etkinlik: "AI ile İyilik Hackathonu", x: 70, y: 28, zaman: "Çarşamba 10.00", lat: 41.0478, lng: 40.4934, slug: "yapay-zeka-ile-iyilik-hackathonu" },
+  { id: "kut", ad: "Merkez Kütüphane", etkinlik: "Çocuklar İçin Kodlama", x: 31, y: 42, zaman: "Cuma 13.30", lat: 41.0471, lng: 40.4922, slug: "cocuklar-icin-kodlama-atolyesi" },
+  { id: "cim", ad: "Kampüs Çim Alanı", etkinlik: "Sıfır Atık Pikniği", x: 53, y: 70, zaman: "Cumartesi 11.00", lat: 41.0465, lng: 40.4948, slug: "kiyi-temizligi-dayanisma-gunu" },
+  { id: "salon", ad: "Konferans Salonu", etkinlik: "Sosyal Etki Buluşması", x: 80, y: 74, zaman: "Pazartesi 17.00", lat: 41.0486, lng: 40.4918, slug: "yapay-zeka-ile-iyilik-hackathonu" },
 ] as const;
 
 export const rideGroups = [

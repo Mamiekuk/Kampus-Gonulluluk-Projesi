@@ -112,6 +112,29 @@ test("protects volunteer and organizer application APIs", async () => {
   assert.equal(organizerResponse.status, 401);
 });
 
+test("protects profile, feedback, feed and announcement writes", async () => {
+  const worker = await loadWorker();
+  const requests = [
+    new Request("http://localhost/api/profil/ilgi-alanlari", { method: "GET" }),
+    new Request("http://localhost/api/profil/beceriler", { method: "GET" }),
+    new Request("http://localhost/api/kampus-akisi", { method: "GET" }),
+    new Request("http://localhost/api/degerlendirmeler", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    }),
+    new Request("http://localhost/api/organizasyon/duyurular", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    }),
+  ];
+  const responses = await Promise.all(
+    requests.map((request) => worker.fetch(request, runtimeEnv(), executionContext)),
+  );
+  responses.forEach((response) => assert.equal(response.status, 401));
+});
+
 test("renders mobile organizer management and social sharing surfaces", async () => {
   const worker = await loadWorker();
   const signedInHeaders = {
@@ -144,15 +167,40 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   assert.match(dashboardHtml, /Kulüp &amp; STK yönetim paneli/);
   assert.match(dashboardHtml, /Başvuru yönetimi &amp; yoklama/);
   assert.match(dashboardHtml, /Yoklama &amp; saat/);
+  assert.match(dashboardHtml, /Onaylı ekibe duyuru gönder/);
 
   const storiesHtml = await storiesResponse.text();
   assert.match(storiesHtml, /Tamamlanan projeler/);
   assert.match(storiesHtml, /Instagram Story/);
   assert.match(storiesHtml, /LinkedIn/);
+  assert.match(storiesHtml, /Kampüs Akışı/);
 
   const rewardsHtml = await rewardsResponse.text();
   assert.match(rewardsHtml, /Kazanılan rozetler/);
   assert.match(rewardsHtml, /Instagram Story/);
+});
+
+test("renders proximity, feedback, skills and goodness assistant surfaces", async () => {
+  const worker = await loadWorker();
+  const headers = {
+    accept: "text/html",
+    "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
+  };
+  const [home, map, profile] = await Promise.all([
+    worker.fetch(new Request("http://localhost/", { headers }), runtimeEnv(), executionContext),
+    worker.fetch(new Request("http://localhost/harita", { headers }), runtimeEnv(), executionContext),
+    worker.fetch(new Request("http://localhost/profil", { headers }), runtimeEnv(), executionContext),
+  ]);
+  assert.equal(home.status, 200);
+  assert.equal(map.status, 200);
+  assert.equal(profile.status, 200);
+  assert.match(await home.text(), /Kişiselleştirilmiş İyilik Asistanı/);
+  const mapHtml = await map.text();
+  assert.match(mapHtml, /İnteraktif gönüllülük haritası/);
+  assert.match(mapHtml, /Yakınımdaki fırsatlar/);
+  const profileHtml = await profile.text();
+  assert.match(profileHtml, /Deneyimini değerlendir/);
+  assert.match(profileHtml, /AI beceri çıkarımı/);
 });
 
 test("routes event drafts through the configured Qwen model", async () => {

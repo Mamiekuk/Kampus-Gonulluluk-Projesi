@@ -17,6 +17,7 @@ import {
   type ApplicationSummary,
 } from "@/components/dashboard/application-table";
 import { SiteHeader } from "@/components/site-header";
+import { BulkAnnouncement } from "@/components/dashboard/bulk-announcement";
 
 const emptySummary: ApplicationSummary = {
   total: 0,
@@ -153,6 +154,8 @@ export default function DashboardPage() {
             onMessage={handleMessage}
           />
         </section>
+
+        <BulkAnnouncement />
       </div>
 
       {toast && (
