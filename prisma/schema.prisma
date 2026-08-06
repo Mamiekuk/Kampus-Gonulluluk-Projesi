@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KullaniciRolu {
+  OGRENCI
+  ORGANIZATOR
+  YONETICI
+}
+
+enum UlusalUluslararasi {
+  ULUSAL
+  ULUSLARARASI
+}
+
+enum BasvuruDurumu {
+  DEGERLENDIRMEDE
+  ONAYLANDI
+  REDDEDILDI
+}
+
+enum DosyaKategorisi {
+  PROGRAM
+  KATILIMCI_LISTESI
+  AFIS_BROSUR
+  ETKINLIK_CIKTISI
+}
+
+model Kullanici {
+  id                 String              @id @default(cuid())
+  email              String              @unique
+  adSoyad            String
+  rol                KullaniciRolu       @default(OGRENCI)
+  ogrenciProfili     OgrenciProfili?
+  organizatorProfili OrganizatorProfili?
+  bildirimler        Bildirim[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model OgrenciProfili {
+  id           String                 @id @default(cuid())
+  kullaniciId  String                 @unique
+  ogrenciNo    String                 @unique
+  bolum        String
+  kullanici    Kullanici              @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  ilgiAlanlari OgrenciIlgiAlani[]
+  basvurular   GonulluBasvuru[]
+}
+
+model OrganizatorProfili {
+  id                     String            @id @default(cuid())
+  kullaniciId            String            @unique
+  birim                   String
+  unvan                   String?
+  kullanici               Kullanici        @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  etkinlikler             Etkinlik[]
+  degerlendirilenBasvuru  GonulluBasvuru[] @relation("DegerlendirenOrganizator")
+}
+
+model IlgiAlani {
+  id         String              @id @default(cuid())
+  ad         String              @unique
+  ogrenciler OgrenciIlgiAlani[]
+}
+
+model OgrenciIlgiAlani {
+  ogrenciId   String
+  ilgiAlaniId String
+  ogrenci     OgrenciProfili @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
+  ilgiAlani   IlgiAlani      @relation(fields: [ilgiAlaniId], references: [id], onDelete: Cascade)
+
+  @@id([ogrenciId, ilgiAlaniId])
+}
+
+model Etkinlik {
+  id                                 String                @id @default(cuid())
+  faaliyetId                         String                @unique
+  faaliyetAdi                        String
+  ulusalUluslararasi                 UlusalUluslararasi
+  faaliyetTuru                       String
+  etkinlikTemasi                     String
+  baslamaTarihi                      DateTime
+  kaliteKulturunuYayginlastirmaAmaci Boolean
+  yurtDisiKatilimciSayisi            Int
+  duzenleyenBirim                    String
+  faaliyetYurutucusu                 String
+  kariyerMerkeziFaaliyeti            Boolean
+  bagimliliklaMucadeleFaaliyeti      Boolean
+  dezavantajliGruplaraYonelik        Boolean
+  sektorIsBirligi                    Boolean
+  yarismaTuru                        String
+  katilimTuru                        String
+  webSayfasiLinki                    String?
+  ciktiAciklamasi                    String?
+  gonulluKontenjani                  Int?
+  organizatorId                      String?
+  organizator                        OrganizatorProfili?   @relation(fields: [organizatorId], references: [id])
+  dosyalar                           EtkinlikDosya[]
+  basvurular                         GonulluBasvuru[]
+  createdAt                          DateTime              @default(now())
+  updatedAt                          DateTime              @updatedAt
+}
+
+model EtkinlikDosya {
+  id                String           @id @default(cuid())
+  etkinlikId        String
+  kategori          DosyaKategorisi
+  orijinalDosyaAdi  String
+  depolananDosyaAdi String
+  dosyaYolu         String
+  mimeType          String
+  dosyaBoyutu       Int
+  etkinlik          Etkinlik         @relation(fields: [etkinlikId], references: [id], onDelete: Cascade)
+  createdAt         DateTime         @default(now())
+
+  @@index([etkinlikId])
+}
+
+model GonulluBasvuru {
+  id                         String              @id @default(cuid())
+  ogrenciId                  String
+  etkinlikId                 String
+  motivasyonNotu             String
+  durum                      BasvuruDurumu       @default(DEGERLENDIRMEDE)
+  basvuruTarihi              DateTime            @default(now())
+  degerlendirilmeTarihi      DateTime?
+  degerlendirenOrganizatorId String?
+  ogrenci                    OgrenciProfili      @relation(fields: [ogrenciId], references: [id], onDelete: Cascade)
+  etkinlik                   Etkinlik            @relation(fields: [etkinlikId], references: [id], onDelete: Cascade)
+  degerlendirenOrganizator   OrganizatorProfili? @relation("DegerlendirenOrganizator", fields: [degerlendirenOrganizatorId], references: [id])
+
+  @@unique([ogrenciId, etkinlikId])
+  @@index([etkinlikId, durum])
+}
+
+model Bildirim {
+  id          String     @id @default(cuid())
+  kullaniciId String
+  baslik      String
+  aciklama    String
+  baglanti    String?
+  okundu      Boolean    @default(false)
+  kullanici   Kullanici  @relation(fields: [kullaniciId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+
+  @@index([kullaniciId, okundu])
+}

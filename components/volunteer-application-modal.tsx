@@ -1,0 +1,162 @@
+"use client";
+
+import { CheckCircle2, Send, X } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+
+export function VolunteerApplicationModal({
+  eventName,
+}: {
+  eventName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [motivation, setMotivation] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [toast, setToast] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    window.setTimeout(() => textareaRef.current?.focus(), 50);
+    function onEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [open]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (motivation.trim().length < 30) {
+      setError("Motivasyon notunuz en az 30 karakter olmalıdır.");
+      return;
+    }
+    setError("");
+    setSubmitted(true);
+    setToast(true);
+    window.setTimeout(() => setToast(false), 4200);
+  }
+
+  function close() {
+    setOpen(false);
+    if (submitted) {
+      setSubmitted(false);
+      setMotivation("");
+    }
+  }
+
+  return (
+    <>
+      <button className="primary-button volunteer-button" onClick={() => setOpen(true)}>
+        Gönüllü Ol
+        <Send aria-hidden="true" size={18} />
+      </button>
+
+      {open && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) close();
+          }}
+        >
+          <section
+            className="application-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="application-title"
+          >
+            <button
+              className="modal-close"
+              type="button"
+              aria-label="Başvuru penceresini kapat"
+              onClick={close}
+            >
+              <X aria-hidden="true" size={20} />
+            </button>
+
+            {submitted ? (
+              <div className="success-state">
+                <span>
+                  <CheckCircle2 aria-hidden="true" size={33} />
+                </span>
+                <p className="eyebrow">Başvuru alındı</p>
+                <h2 id="application-title">Harika, Elif!</h2>
+                <p>
+                  Başvurun organizatöre iletildi. Durumunu profilindeki
+                  “Başvurularım” bölümünden canlı takip edebilirsin.
+                </p>
+                <div className="status-pill pending">Değerlendirmede</div>
+                <button className="secondary-button" type="button" onClick={close}>
+                  Tamam
+                </button>
+              </div>
+            ) : (
+              <>
+                <p className="eyebrow">Gönüllü başvurusu</p>
+                <h2 id="application-title">{eventName}</h2>
+                <p className="modal-intro">
+                  Temel bilgileriniz öğrenci profilinizden otomatik alınır.
+                </p>
+                <dl className="application-profile">
+                  <div>
+                    <dt>Ad soyad</dt>
+                    <dd>Elif Yılmaz</dd>
+                  </div>
+                  <div>
+                    <dt>Bölüm</dt>
+                    <dd>Bilgisayar Mühendisliği</dd>
+                  </div>
+                  <div>
+                    <dt>E-posta</dt>
+                    <dd>elif.yilmaz@ogr.edu.tr</dd>
+                  </div>
+                </dl>
+                <form onSubmit={submit}>
+                  <label className="field-label" htmlFor="motivation">
+                    Motivasyon notun
+                    <span>Organizatörle neden katılmak istediğini paylaş.</span>
+                  </label>
+                  <textarea
+                    id="motivation"
+                    ref={textareaRef}
+                    rows={5}
+                    value={motivation}
+                    aria-describedby={error ? "motivation-error" : undefined}
+                    aria-invalid={Boolean(error)}
+                    placeholder="Bu etkinliğe katkı sunmak istiyorum çünkü…"
+                    onChange={(event) => {
+                      setMotivation(event.target.value);
+                      if (error) setError("");
+                    }}
+                  />
+                  <div className="field-counter">
+                    <span id="motivation-error" className="field-error">
+                      {error}
+                    </span>
+                    <span>{motivation.trim().length} karakter</span>
+                  </div>
+                  <button className="primary-button modal-submit" type="submit">
+                    Başvuruyu gönder
+                    <Send aria-hidden="true" size={17} />
+                  </button>
+                </form>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          <CheckCircle2 aria-hidden="true" size={19} />
+          Başvurun başarıyla gönderildi.
+        </div>
+      )}
+    </>
+  );
+}
