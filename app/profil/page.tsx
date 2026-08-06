@@ -1,52 +1,48 @@
-"use client";
-
-import {
-  CheckCircle2,
-  LockKeyhole,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
-import { useState } from "react";
+import { LockKeyhole, Sparkles, UserRound } from "lucide-react";
+import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { SiteHeader } from "@/components/site-header";
 import { ApplicationHistory } from "@/components/profile/application-history";
 import { InterestMultiSelect } from "@/components/profile/interest-multi-select";
 
-export default function ProfilePage() {
-  const [toast, setToast] = useState("");
+export const dynamic = "force-dynamic";
 
-  function savedInterest(count: number) {
-    setToast(
-      `${count} ilgi alanı kaydedildi. Etkinlik önerilerin yeniden hesaplandı.`,
-    );
-    window.setTimeout(() => setToast(""), 4200);
-  }
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "ÖG";
+  return parts.slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("tr-TR");
+}
+
+export default async function ProfilePage() {
+  const user = await getChatGPTUser();
+  const fullName = user?.fullName ?? "Yeni Öğrenci";
+  const firstName = fullName.split(/\s+/)[0] || "öğrenci";
 
   return (
     <main>
       <SiteHeader />
       <div className="profile-shell">
         <section className="profile-intro">
-          <div className="profile-monogram">EY</div>
+          <div className="profile-monogram">{getInitials(fullName)}</div>
           <div>
             <p className="eyebrow">Öğrenci profili</p>
-            <h1>Merhaba, Elif.</h1>
+            <h1>Merhaba, {firstName}.</h1>
             <p>
-              İlgi alanlarını güncel tut, sana en uygun etkinlikleri birlikte
-              bulalım.
+              Bu yeni profil temiz bir başlangıçla hazırlandı. İlgi alanlarını
+              seçerek kişisel önerilerini oluşturmaya başlayabilirsin.
             </p>
           </div>
-          <dl>
+          <dl aria-label="Gönüllülük özeti">
             <div>
               <dt>Aktif başvuru</dt>
-              <dd>2</dd>
+              <dd>0</dd>
             </div>
             <div>
               <dt>Tamamlanan</dt>
-              <dd>7</dd>
+              <dd>0</dd>
             </div>
             <div>
               <dt>Gönüllülük saati</dt>
-              <dd>46</dd>
+              <dd>0</dd>
             </div>
           </dl>
         </section>
@@ -69,28 +65,24 @@ export default function ProfilePage() {
             <div className="readonly-grid">
               <label>
                 Öğrenci numarası
-                <input value="2022101042" readOnly aria-readonly="true" />
+                <input value="Üniversite kaydı bekleniyor" readOnly aria-readonly="true" />
               </label>
               <label>
                 Bölüm
-                <input
-                  value="Bilgisayar Mühendisliği"
-                  readOnly
-                  aria-readonly="true"
-                />
+                <input value="Henüz eşleştirilmedi" readOnly aria-readonly="true" />
               </label>
               <label>
                 E-posta adresi
                 <input
-                  value="elif.yilmaz@ogr.edu.tr"
+                  value={user?.email ?? "Öğrenci hesabıyla giriş yapmalısın"}
                   readOnly
                   aria-readonly="true"
                 />
               </label>
             </div>
             <p className="panel-footnote">
-              Bu bilgiler üniversite öğrenci bilgi sisteminden alınır. Bir hata
-              görüyorsan Öğrenci İşleri ile iletişime geçebilirsin.
+              Öğrenci numarası ve bölüm bilgisi, üniversite kaydın doğrulandığında
+              otomatik olarak burada görünecek.
             </p>
           </article>
 
@@ -108,7 +100,7 @@ export default function ProfilePage() {
               Birden fazla alan seçebilirsin. Kaydettiğinde ana sayfadaki
               öneriler anında güncellenir.
             </p>
-            <InterestMultiSelect onSaved={savedInterest} />
+            <InterestMultiSelect />
           </article>
         </section>
 
@@ -118,21 +110,10 @@ export default function ProfilePage() {
               <p className="eyebrow">Başvurularım</p>
               <h2>Gönüllülük yolculuğun</h2>
             </div>
-            <span className="live-label">
-              <i />
-              Durumlar canlı güncellenir
-            </span>
           </div>
           <ApplicationHistory />
         </section>
       </div>
-
-      {toast && (
-        <div className="toast" role="status">
-          <CheckCircle2 aria-hidden="true" size={19} />
-          {toast}
-        </div>
-      )}
     </main>
   );
 }

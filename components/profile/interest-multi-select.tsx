@@ -1,27 +1,29 @@
 "use client";
 
-import { Check, Plus, Save, X } from "lucide-react";
-import { useState } from "react";
+import { Check, CheckCircle2, Plus, Save, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { interestOptions } from "@/lib/demo-data";
 
-export function InterestMultiSelect({
-  onSaved,
-}: {
-  onSaved: (count: number) => void;
-}) {
-  const [selected, setSelected] = useState<string[]>([
-    "Teknoloji",
-    "Yapay Zekâ",
-    "Sosyal Sorumluluk",
-  ]);
+export function InterestMultiSelect() {
+  const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const savedTimer = useRef<number | null>(null);
 
   function toggle(option: string) {
+    setSaved(false);
     setSelected((current) =>
       current.includes(option)
         ? current.filter((item) => item !== option)
         : [...current, option],
     );
+  }
+
+  function saveInterests() {
+    setOpen(false);
+    setSaved(true);
+    if (savedTimer.current) window.clearTimeout(savedTimer.current);
+    savedTimer.current = window.setTimeout(() => setSaved(false), 4200);
   }
 
   return (
@@ -35,7 +37,7 @@ export function InterestMultiSelect({
             onClick={() => toggle(item)}
             aria-label={`${item} ilgi alanını kaldır`}
           >
-            {item}
+            <span>{item}</span>
             <X aria-hidden="true" size={14} />
           </button>
         ))}
@@ -43,14 +45,22 @@ export function InterestMultiSelect({
           className="add-interest"
           type="button"
           aria-expanded={open}
+          aria-controls="interest-options"
           onClick={() => setOpen((value) => !value)}
         >
           <Plus aria-hidden="true" size={16} />
           İlgi alanı ekle
         </button>
       </div>
+
       {open && (
-        <div className="interest-popover" role="listbox" aria-multiselectable="true">
+        <div
+          className="interest-popover"
+          id="interest-options"
+          role="listbox"
+          aria-label="İlgi alanları"
+          aria-multiselectable="true"
+        >
           {interestOptions.map((option) => {
             const active = selected.includes(option);
             return (
@@ -68,19 +78,34 @@ export function InterestMultiSelect({
           })}
         </div>
       )}
+
       <div className="interest-save-row">
-        <p>
-          İlgi alanların, ana sayfadaki etkinlik önerilerinin sırasını belirler.
-        </p>
+        <div>
+          <p>
+            İlgi alanların, ana sayfadaki etkinlik önerilerinin sırasını belirler.
+          </p>
+          <span className="interest-selection-count">
+            {selected.length
+              ? `${selected.length} ilgi alanı seçildi`
+              : "Henüz ilgi alanı seçmedin"}
+          </span>
+        </div>
         <button
           className="primary-button compact-button"
           type="button"
-          onClick={() => onSaved(selected.length)}
+          onClick={saveInterests}
         >
           <Save aria-hidden="true" size={16} />
           Değişiklikleri kaydet
         </button>
       </div>
+
+      {saved && (
+        <p className="interest-saved-message" role="status">
+          <CheckCircle2 aria-hidden="true" size={17} />
+          İlgi alanların kaydedildi.
+        </p>
+      )}
     </div>
   );
 }
