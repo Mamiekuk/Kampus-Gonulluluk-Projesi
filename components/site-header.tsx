@@ -19,7 +19,6 @@ export function SiteHeader() {
         events: "Etkinlikler",
         campus: "Kampüs+",
         leaderboard: "Liderlik",
-        rewards: "Ödüller",
         applications: "Başvurularım",
         create: "Etkinlik oluştur",
       }
@@ -29,7 +28,6 @@ export function SiteHeader() {
         events: "Events",
         campus: "Campus+",
         leaderboard: "Leaderboard",
-        rewards: "Rewards",
         applications: "My applications",
         create: "Create event",
       };
@@ -52,9 +50,6 @@ export function SiteHeader() {
           </Link>
           <Link href="/liderlik" onClick={() => setMenuOpen(false)}>
             {copy.leaderboard}
-          </Link>
-          <Link href="/oduller" onClick={() => setMenuOpen(false)}>
-            {copy.rewards}
           </Link>
           <Link className="nav-applications" href="/profil#basvurular" onClick={() => setMenuOpen(false)}>
             {copy.applications}

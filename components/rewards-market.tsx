@@ -20,7 +20,11 @@ const earnedBadges = [
   },
 ];
 
-export function RewardsMarket() {
+type RewardsMarketProps = {
+  embedded?: boolean;
+};
+
+export function RewardsMarket({ embedded = false }: RewardsMarketProps) {
   const [balance, setBalance] = useState(1240);
   const [claimed, setClaimed] = useState<string[]>([]);
 
@@ -31,14 +35,14 @@ export function RewardsMarket() {
   }
 
   return (
-    <>
+    <div className={embedded ? "embedded-rewards" : undefined} id={embedded ? "oduller" : undefined}>
       <section className="rewards-hero">
         <div>
-          <p className="eyebrow"><Sparkles aria-hidden="true" size={16} /> İyilik puanı marketi</p>
+          <p className="eyebrow"><Sparkles aria-hidden="true" size={16} /> {embedded ? "Kampüs+ avantajları" : "İyilik puanı marketi"}</p>
           <h1>İyiliğin, kampüste karşılık bulsun.</h1>
           <p>
             Tamamlanan her gönüllülük saati puana dönüşür. Puanlarını yerel
-            sponsorların ödüllerinde güvenle kullan.
+            sponsorların ödüllerinde ve kampüs ayrıcalıklarında güvenle kullan.
           </p>
         </div>
         <div className="points-wallet paper-card">
@@ -116,6 +120,6 @@ export function RewardsMarket() {
           })}
         </div>
       </section>
-    </>
+    </div>
   );
 }

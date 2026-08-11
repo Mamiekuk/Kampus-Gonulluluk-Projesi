@@ -141,7 +141,7 @@ test("renders mobile organizer management and social sharing surfaces", async ()
     accept: "text/html",
     "oai-authenticated-user-email": "organizator@universite.edu.tr",
   };
-  const [dashboardResponse, storiesResponse, rewardsResponse] = await Promise.all([
+  const [dashboardResponse, storiesResponse, rewardsResponse, campusPlusResponse] = await Promise.all([
     worker.fetch(
       new Request("http://localhost/dashboard", { headers: signedInHeaders }),
       runtimeEnv(),
@@ -157,11 +157,17 @@ test("renders mobile organizer management and social sharing surfaces", async ()
       runtimeEnv(),
       executionContext,
     ),
+    worker.fetch(
+      new Request("http://localhost/kampus-plus", { headers: signedInHeaders }),
+      runtimeEnv(),
+      executionContext,
+    ),
   ]);
 
   assert.equal(dashboardResponse.status, 200);
   assert.equal(storiesResponse.status, 200);
   assert.equal(rewardsResponse.status, 200);
+  assert.equal(campusPlusResponse.status, 200);
 
   const dashboardHtml = await dashboardResponse.text();
   assert.match(dashboardHtml, /Kulüp &amp; STK yönetim paneli/);
@@ -178,6 +184,12 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   const rewardsHtml = await rewardsResponse.text();
   assert.match(rewardsHtml, /Kazanılan rozetler/);
   assert.match(rewardsHtml, /Instagram Story/);
+
+  const campusPlusHtml = await campusPlusResponse.text();
+  assert.match(campusPlusHtml, /Kampüste yap, keşfet, yararlan/);
+  assert.match(campusPlusHtml, /Bugün ne yapmak istersin/);
+  assert.match(campusPlusHtml, /Kampüs\+ avantajları/);
+  assert.match(campusPlusHtml, /Kazanılan rozetler/);
 });
 
 test("renders proximity, feedback, skills and goodness assistant surfaces", async () => {

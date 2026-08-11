@@ -3,8 +3,8 @@ import { PlatformHub } from "@/components/platform-hub";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Kampüs+ Ürün Sistemi",
-  description: "Kampüs Gönüllülük platformunun rollerini, akışlarını, veri modelini ve gelişim yol haritasını keşfedin.",
+  title: "Kampüs+ Olanakları",
+  description: "Kampüste yapabileceklerini, yararlanabileceğin hizmetleri ve kazandığın ödülleri Kampüs+ içinde keşfet.",
 };
 
 export default function CampusPlusPage() {

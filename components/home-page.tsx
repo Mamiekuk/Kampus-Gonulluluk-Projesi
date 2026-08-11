@@ -227,7 +227,7 @@ export default function Home() {
               <RefreshCw className={matchBusy ? "is-spinning" : ""} aria-hidden="true" size={16} />
               {matchBusy ? "Qwen eşleştiriyor…" : "AI ile yeniden eşleştir"}
             </button>
-            <Link className="text-link" href="/kampus-plus#ai">
+            <Link className="text-link" href="/kampus-plus#olanaklar">
               {copy.allFeatures} <ArrowRight aria-hidden="true" size={18} />
             </Link>
           </div>
@@ -315,7 +315,7 @@ export default function Home() {
           {[
             { href: "/akademik", icon: ShieldCheck, title: "Akademik etki", copy: "AKTS raporu ve dijital onay akışları" },
             { href: "/liderlik", icon: Trophy, title: "Kampüs liderliği", copy: "Gönüllü, fakülte ve kulüp sıralamaları" },
-            { href: "/oduller", icon: Gift, title: "İyilik puanı", copy: "Sponsor kuponları ve deneyim ödülleri" },
+            { href: "/kampus-plus#oduller", icon: Gift, title: "İyilik puanı", copy: "Kampüs+ içindeki kuponlar ve deneyim ödülleri" },
             { href: "/harita", icon: Navigation, title: "Harita & birlikte git", copy: "Konum, yol tarifi ve yol arkadaşı grupları" },
             { href: "/hikayeler", icon: Images, title: "Hikâyeler & albüm", copy: "24 saatlik paylaşımlar ve dijital arşiv" },
             { href: "/kulupler", icon: Building2, title: "Onaylı topluluklar", copy: "Kurumsal rozetli kulüp profilleri" },
