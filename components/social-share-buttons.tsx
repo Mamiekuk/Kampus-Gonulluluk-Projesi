@@ -49,33 +49,33 @@ async function createStoryFile(
   if (!context) return null;
 
   const gradient = context.createLinearGradient(0, 0, 1080, 1920);
-  gradient.addColorStop(0, "#fff9ef");
-  gradient.addColorStop(0.55, "#f7eee1");
-  gradient.addColorStop(1, "#e7eef6");
+  gradient.addColorStop(0, "#f4fbfb");
+  gradient.addColorStop(0.55, "#dff6f8");
+  gradient.addColorStop(1, "#93dbe0");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 1080, 1920);
 
-  context.fillStyle = "#ff6559";
+  context.fillStyle = "#079ca5";
   context.beginPath();
   context.arc(905, 205, 260, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = "#b9d6cb";
+  context.fillStyle = "#44ccd6";
   context.beginPath();
   context.arc(95, 1700, 305, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "rgba(255, 253, 248, 0.92)";
-  context.strokeStyle = "rgba(16, 35, 63, 0.12)";
+  context.fillStyle = "rgba(255, 255, 255, 0.92)";
+  context.strokeStyle = "rgba(2, 96, 101, 0.14)";
   context.lineWidth = 3;
   context.beginPath();
   context.roundRect(80, 310, 920, 1240, 64);
   context.fill();
   context.stroke();
 
-  context.fillStyle = "#10233f";
+  context.fillStyle = "#026065";
   context.font = "700 42px Arial, sans-serif";
   context.fillText("KAMPÜS GÖNÜLLÜLÜK", 135, 420);
-  context.fillStyle = "#ff6559";
+  context.fillStyle = "#079ca5";
   context.font = "700 30px Arial, sans-serif";
   context.fillText(
     kind === "badge" ? "KAZANILAN ROZET" : "TAMAMLANAN PROJE",
@@ -83,7 +83,7 @@ async function createStoryFile(
     500,
   );
 
-  context.fillStyle = "#10233f";
+  context.fillStyle = "#026065";
   context.font = "700 88px Georgia, serif";
   const titleLines = wrapText(context, title, 800).slice(0, 5);
   titleLines.forEach((line, index) => {
@@ -91,14 +91,14 @@ async function createStoryFile(
   });
 
   const descriptionY = 700 + titleLines.length * 106;
-  context.fillStyle = "#536174";
+  context.fillStyle = "#076f74";
   context.font = "400 38px Arial, sans-serif";
   const descriptionLines = wrapText(context, description, 790).slice(0, 7);
   descriptionLines.forEach((line, index) => {
     context.fillText(line, 135, descriptionY + index * 56);
   });
 
-  context.fillStyle = "#10233f";
+  context.fillStyle = "#026065";
   context.font = "700 31px Arial, sans-serif";
   context.fillText("İyilik, paylaştıkça büyür.", 135, 1450);
   context.fillStyle = "#ffffff";
