@@ -171,7 +171,7 @@ export function CampusMap() {
     const next = [group, ...createdGroups];
     setCreatedGroups(next);
     window.localStorage.setItem("kampus-ride-groups", JSON.stringify(next));
-    setRideStatus(`${group.ad} grubu oluşturuldu. Diğer gönüllüler artık katılabilir.`);
+    setRideStatus(`${group.ad} grubu bu cihazda kaydedildi ve listeye eklendi.`);
     setRideModalOpen(false);
   }
 
