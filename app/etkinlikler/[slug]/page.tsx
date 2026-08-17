@@ -133,9 +133,9 @@ export default async function EventDetailPage({ params }: PageProps) {
             <h2>Organizatörle iletişime geç.</h2>
           </div>
           <p>
-            Mühendislik Fakültesi Sosyal Etki Koordinatörlüğü
+            Sağlık, Kültür ve Spor Daire Başkanlığı
             <br />
-            <strong>gonulluluk@universite.edu.tr</strong>
+            <a href="mailto:sks@erdogan.edu.tr"><strong>sks@erdogan.edu.tr</strong></a>
           </p>
         </section>
       </div>

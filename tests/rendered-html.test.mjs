@@ -200,21 +200,29 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
     accept: "text/html",
     "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
   };
-  const [home, map, profile] = await Promise.all([
+  const [home, map, profile, eventDetail] = await Promise.all([
     worker.fetch(new Request("http://localhost/", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/harita", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/profil", { headers }), runtimeEnv(), executionContext),
+    worker.fetch(new Request("http://localhost/etkinlikler/yapay-zeka-ile-iyilik-hackathonu", { headers }), runtimeEnv(), executionContext),
   ]);
   assert.equal(home.status, 200);
   assert.equal(map.status, 200);
   assert.equal(profile.status, 200);
+  assert.equal(eventDetail.status, 200);
   assert.match(await home.text(), /Kişiselleştirilmiş İyilik Asistanı/);
   const mapHtml = await map.text();
   assert.match(mapHtml, /İnteraktif gönüllülük haritası/);
   assert.match(mapHtml, /Yakınımdaki fırsatlar/);
+  assert.match(mapHtml, /Zihni Derin Yerleşkesi/);
+  assert.match(mapHtml, /OpenStreetMap katkıcıları/);
+  assert.match(mapHtml, /Grup oluştur/);
   const profileHtml = await profile.text();
   assert.match(profileHtml, /Deneyimini değerlendir/);
   assert.match(profileHtml, /AI beceri çıkarımı/);
+  const detailHtml = await eventDetail.text();
+  assert.match(detailHtml, /Sağlık, Kültür ve Spor Daire Başkanlığı/);
+  assert.match(detailHtml, /sks@erdogan.edu.tr/);
 });
 
 test("routes event drafts through the configured Qwen model", async () => {
