@@ -37,7 +37,6 @@ export function EventFeedback() {
   const [organizationScore, setOrganizationScore] = useState(5);
   const [environmentScore, setEnvironmentScore] = useState(4);
   const [comment, setComment] = useState("");
-  const [anonymous, setAnonymous] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -57,7 +56,6 @@ export function EventFeedback() {
           organizationScore,
           environmentScore,
           comment,
-          anonymous,
         }),
       });
       const result = await response.json() as { success: boolean; message?: string };
@@ -101,17 +99,6 @@ export function EventFeedback() {
           />
         </label>
         <div className="feedback-submit-row">
-          <label className="anonymous-toggle">
-            <input
-              type="checkbox"
-              checked={anonymous}
-              onChange={(event) => setAnonymous(event.target.checked)}
-            />
-            <span>
-              <strong>Anonim gönder</strong>
-              <small>Organizatör adını görmez.</small>
-            </span>
-          </label>
           <button className="primary-button" type="submit" disabled={busy}>
             {busy ? "Kaydediliyor…" : "Değerlendirmeyi gönder"}
           </button>

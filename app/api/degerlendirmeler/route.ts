@@ -25,7 +25,6 @@ export async function POST(request: Request) {
     const comment = clean(body.comment, 1200);
     const organizationScore = Math.round(Number(body.organizationScore));
     const environmentScore = Math.round(Number(body.environmentScore));
-    const anonymous = body.anonymous !== false;
     if (
       !eventSlug ||
       !eventName ||
@@ -62,14 +61,12 @@ export async function POST(request: Request) {
         organizationScore,
         environmentScore,
         comment,
-        anonymous ? 1 : 0,
+        0,
       ),
     ]);
     return Response.json({
       success: true,
-      message: anonymous
-        ? "Anonim değerlendirmeniz kaydedildi."
-        : "Değerlendirmeniz adınızla kaydedildi.",
+      message: "Değerlendirmeniz adınızla kaydedildi.",
     });
   } catch {
     return Response.json(

@@ -182,6 +182,7 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   assert.match(storiesHtml, /Instagram Story/);
   assert.match(storiesHtml, /LinkedIn/);
   assert.match(storiesHtml, /Kampüs Akışı/);
+  assert.doesNotMatch(storiesHtml, /İsimsiz paylaş/);
 
   const rewardsHtml = await rewardsResponse.text();
   assert.match(rewardsHtml, /Kazanılan rozetler/);
@@ -200,16 +201,18 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
     accept: "text/html",
     "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
   };
-  const [home, map, profile, eventDetail] = await Promise.all([
+  const [home, map, profile, eventDetail, academic] = await Promise.all([
     worker.fetch(new Request("http://localhost/", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/harita", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/profil", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/etkinlikler/yapay-zeka-ile-iyilik-hackathonu", { headers }), runtimeEnv(), executionContext),
+    worker.fetch(new Request("http://localhost/akademik", { headers }), runtimeEnv(), executionContext),
   ]);
   assert.equal(home.status, 200);
   assert.equal(map.status, 200);
   assert.equal(profile.status, 200);
   assert.equal(eventDetail.status, 200);
+  assert.equal(academic.status, 200);
   assert.match(await home.text(), /Kişiselleştirilmiş İyilik Asistanı/);
   const mapHtml = await map.text();
   assert.match(mapHtml, /İnteraktif gönüllülük haritası/);
@@ -220,9 +223,11 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
   const profileHtml = await profile.text();
   assert.match(profileHtml, /Deneyimini değerlendir/);
   assert.match(profileHtml, /AI beceri çıkarımı/);
+  assert.doesNotMatch(profileHtml, /Anonim gönder/);
   const detailHtml = await eventDetail.text();
   assert.match(detailHtml, /Sağlık, Kültür ve Spor Daire Başkanlığı/);
   assert.match(detailHtml, /sks@erdogan.edu.tr/);
+  assert.match(await academic.text(), /PDF raporu indir/);
 });
 
 test("routes event drafts through the configured Qwen model", async () => {

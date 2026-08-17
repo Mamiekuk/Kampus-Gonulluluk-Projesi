@@ -960,7 +960,7 @@ html[data-theme="dark"] .dashboard-inline-error {
 
 .feedback-comment,
 .bulk-announcement form > label,
-.feed-composer > label:not(.feed-photo-input):not(.feed-anonymous) {
+.feed-composer > label:not(.feed-photo-input) {
   display: grid;
   gap: 7px;
   color: var(--navy-soft);
@@ -986,32 +986,22 @@ html[data-theme="dark"] .dashboard-inline-error {
 .bulk-submit-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
 }
 
-.anonymous-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
+.feedback-submit-row {
+  justify-content: flex-end;
 }
 
-.anonymous-toggle input,
-.feed-anonymous input,
+.bulk-submit-row {
+  justify-content: space-between;
+}
+
 .announcement-channels input {
   width: 19px;
   height: 19px;
   accent-color: var(--coral);
 }
-
-.anonymous-toggle span {
-  display: grid;
-  gap: 2px;
-}
-
-.anonymous-toggle strong { font-size: 0.68rem; }
-.anonymous-toggle small { color: var(--navy-soft); font-size: 0.58rem; }
 
 .feedback-success,
 .feed-success {
@@ -1219,7 +1209,6 @@ html[data-theme="dark"] .dashboard-inline-error {
 .feed-composer h3 { margin: 0; font-family: var(--font-fraunces), Georgia, serif; font-size: 1.5rem; }
 .feed-photo-input { min-height: 48px; display: flex; align-items: center; gap: 8px; border: 1px dashed var(--line); border-radius: 13px; padding: 10px; color: var(--navy-soft); cursor: pointer; font-size: 0.63rem; }
 .feed-photo-input input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-.feed-anonymous { display: flex; align-items: center; gap: 8px; color: var(--navy-soft); font-size: 0.64rem; }
 .feed-composer .primary-button { justify-content: center; }
 
 .feed-post-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -2817,6 +2806,23 @@ html[data-theme="dark"] .event-results-heading > button {
   font-family: var(--font-fraunces), Georgia, serif;
   font-size: 1.35rem;
   font-weight: 800;
+}
+
+.credit-report-download {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+
+.credit-report-download > button {
+  justify-content: center;
+}
+
+.credit-report-download > span {
+  color: var(--success);
+  font-size: 0.6rem;
+  font-weight: 750;
+  text-align: center;
 }
 
 /* Leaderboards and clubs */

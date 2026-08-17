@@ -23,7 +23,6 @@ export function CampusFeed() {
   const [eventName, setEventName] = useState("Kıyı Temizliği Dayanışma Günü");
   const [experience, setExperience] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
-  const [anonymous, setAnonymous] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -55,7 +54,6 @@ export function CampusFeed() {
       const form = new FormData();
       form.set("eventName", eventName);
       form.set("experience", experience);
-      form.set("anonymous", String(anonymous));
       if (photo) form.set("photo", photo);
       const response = await fetch("/api/kampus-akisi", { method: "POST", body: form });
       const result = await response.json() as { success: boolean; message?: string };
@@ -84,7 +82,6 @@ export function CampusFeed() {
           <label>Etkinlik<input value={eventName} onChange={(event) => setEventName(event.target.value)} required /></label>
           <label>Kısa deneyim yazın<textarea rows={5} minLength={20} maxLength={1800} value={experience} placeholder="Bu projede ne öğrendin, neye katkı sundun?" onChange={(event) => setExperience(event.target.value)} required /></label>
           <label className="feed-photo-input"><ImagePlus aria-hidden="true" size={18} /><span>{photo ? photo.name : "Fotoğraf ekle (en fazla 5 MB)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} /></label>
-          <label className="feed-anonymous"><input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} /> İsimsiz paylaş</label>
           <button className="primary-button" type="submit" disabled={busy}><Send aria-hidden="true" size={17} /> {busy ? "Yayınlanıyor…" : "Akışta paylaş"}</button>
           {message && <p className="feed-success" role="status"><CheckCircle2 aria-hidden="true" size={17} /> {message}</p>}
           {error && <p className="feed-error" role="alert">{error}</p>}

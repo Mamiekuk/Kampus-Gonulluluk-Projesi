@@ -76,7 +76,6 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const eventName = clean(form.get("eventName"), 180);
     const experience = clean(form.get("experience"), 1800);
-    const anonymous = form.get("anonymous") === "true";
     const photo = form.get("photo");
     if (eventName.length < 3 || experience.length < 20) {
       return Response.json({ success: false, message: "Etkinlik adı ve en az 20 karakterlik deneyim yazısı gerekli." }, { status: 400 });
@@ -104,7 +103,7 @@ export async function POST(request: Request) {
       eventName,
       experience,
       uploadedKey || null,
-      anonymous ? 1 : 0,
+      0,
     ).run();
     return Response.json({ success: true, data: { id: postId }, message: "Deneyimin Kampüs Akışı'nda yayınlandı." }, { status: 201 });
   } catch {
