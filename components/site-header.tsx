@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, Plus, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { NotificationDropdown } from "@/components/notification-dropdown";
@@ -35,8 +36,16 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" href="/" aria-label={copy.home}>
-          Kampüs Gönüllülük
+        <Link className="brand brand-lockup" href="/" aria-label={copy.home}>
+          <span>Kampüs Gönüllülük</span>
+          <Image
+            className="rteu-brand-logo"
+            src="/rteu-logo.png"
+            alt=""
+            width={755}
+            height={211}
+            priority
+          />
         </Link>
         <nav
           aria-label={copy.menu}

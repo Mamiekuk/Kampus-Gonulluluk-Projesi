@@ -58,7 +58,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('kampus-theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t;var l=localStorage.getItem('kampus-locale');document.documentElement.lang=l==='en'?'en':'tr'}catch(e){document.documentElement.dataset.theme='light'}})();`,
+            __html: `(function(){try{document.documentElement.dataset.theme='dark';localStorage.setItem('kampus-theme','dark');var l=localStorage.getItem('kampus-locale');document.documentElement.lang=l==='en'?'en':'tr'}catch(e){document.documentElement.dataset.theme='dark'}})();`,
           }}
         />
       </head>

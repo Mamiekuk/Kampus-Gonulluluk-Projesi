@@ -3518,6 +3518,30 @@ a {
   letter-spacing: -0.035em;
 }
 
+.brand-lockup {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-lockup > span {
+  white-space: nowrap;
+}
+
+.rteu-brand-logo {
+  width: clamp(124px, 11vw, 170px);
+  height: auto;
+  display: block;
+  flex: 0 0 auto;
+  filter: grayscale(1) contrast(1000%);
+  mix-blend-mode: screen;
+}
+
+.site-header .rteu-brand-logo {
+  width: clamp(108px, 8vw, 138px);
+}
+
 .main-nav {
   display: flex;
   align-items: center;
@@ -4513,6 +4537,10 @@ html[data-theme="dark"] .primary-button:hover {
 
   .brand {
     font-size: 1.25rem;
+  }
+
+  .site-header .rteu-brand-logo {
+    display: none;
   }
 
   .profile-avatar {
@@ -7852,10 +7880,24 @@ html[data-theme="dark"] .login-orbit {
 
   .student-login-brandbar {
     width: min(100% - 28px, 100%);
+    gap: 10px;
   }
 
   .student-login-brandbar .brand {
     font-size: 1rem;
+  }
+
+  .student-login-brandbar .brand-lockup {
+    gap: 7px;
+  }
+
+  .student-login-brandbar .rteu-brand-logo {
+    width: 82px;
+  }
+
+  .student-login-brandbar > span:last-child {
+    padding: 6px 9px;
+    font-size: 0.56rem;
   }
 
   .student-login-copy h1 {

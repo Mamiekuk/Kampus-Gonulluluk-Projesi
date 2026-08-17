@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   chatGPTSignInPath,
@@ -29,7 +30,17 @@ export default async function StudentLoginPage() {
   return (
     <main className="student-login-page">
       <header className="student-login-brandbar">
-        <span className="brand">Kampüs Gönüllülük</span>
+        <span className="brand brand-lockup">
+          <span>Kampüs Gönüllülük</span>
+          <Image
+            className="rteu-brand-logo"
+            src="/rteu-logo.png"
+            alt="Recep Tayyip Erdoğan Üniversitesi"
+            width={755}
+            height={211}
+            priority
+          />
+        </span>
         <span>Öğrenci portalı</span>
       </header>
       <section className="student-login-shell">

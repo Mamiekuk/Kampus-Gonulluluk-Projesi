@@ -66,7 +66,9 @@ test("renders the home page after student sign-in", async () => {
   const html = await response.text();
   assert.match(html, /<title>Kampüs Gönüllülük<\/title>/i);
   assert.match(html, /<img[^>]+src=["']\/images\/student-collaboration\.webp["']/i);
-  assert.match(html, /localStorage\.getItem\('kampus-theme'\)/i);
+  assert.match(html, /document\.documentElement\.dataset\.theme='dark'/i);
+  assert.doesNotMatch(html, /localStorage\.getItem\('kampus-theme'\)/i);
+  assert.match(html, /rteu-logo\.png/i);
   assert.doesNotMatch(html, /name=["']codex-preview["']/i);
 });
 
