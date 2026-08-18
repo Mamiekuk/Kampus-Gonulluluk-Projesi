@@ -40,10 +40,10 @@ export function SiteHeader() {
           <span>Kampüs Gönüllülük</span>
           <Image
             className="rteu-brand-logo"
-            src="/rteu-logo-horizontal-v2.png"
+            src="/rteu-logo.png"
             alt=""
-            width={2146}
-            height={733}
+            width={755}
+            height={211}
             priority
           />
         </Link>
