@@ -8773,3 +8773,439 @@ html[data-theme="dark"] .embedded-rewards .rewards-hero {
     text-align: center;
   }
 }
+
+/* Live campus stories, album viewer and profile report */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  clip-path: inset(50%) !important;
+}
+
+.story-upload-action {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+
+.story-upload-action > span {
+  max-width: 310px;
+  color: var(--navy-soft);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.story-live {
+  isolation: isolate;
+  background: #013237;
+}
+
+.story-live > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.story-live::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(1 31 34 / 4%) 30%, rgb(1 24 28 / 92%) 100%);
+  content: "";
+}
+
+.story-live .story-play {
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.story-card-copy {
+  width: 100%;
+}
+
+.story-modal-backdrop,
+.story-viewer-backdrop,
+.album-modal-backdrop {
+  z-index: 220;
+}
+
+.story-upload-modal {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 30px;
+  background: #142338;
+  color: #f3fbfb;
+  box-shadow: 0 32px 100px rgb(0 0 0 / 48%);
+  animation: modal-in 220ms ease-out both;
+}
+
+.story-upload-modal .modal-close {
+  border-color: #0b7378;
+  color: #f3fbfb;
+}
+
+.story-upload-modal > .eyebrow {
+  margin: 0 45px 7px 0;
+}
+
+.story-upload-modal h2 {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.story-modal-intro {
+  margin: 12px 0 20px;
+  color: #bfe7e9;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.story-upload-preview {
+  width: 100%;
+  height: min(38vh, 360px);
+  display: block;
+  border: 1px solid #0b7378;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.story-upload-modal form,
+.story-upload-modal form > label {
+  display: grid;
+  gap: 8px;
+}
+
+.story-upload-modal form {
+  gap: 15px;
+  margin-top: 19px;
+}
+
+.story-upload-modal label {
+  color: #dff6f8;
+  font-size: 0.65rem;
+  font-weight: 760;
+}
+
+.story-upload-modal label > span {
+  justify-self: end;
+  margin-top: -21px;
+  color: #93dbe0;
+  font-weight: 500;
+}
+
+.story-upload-modal :is(select, textarea) {
+  width: 100%;
+  border: 1px solid #0b7378;
+  border-radius: 13px;
+  padding: 13px;
+  outline: 0;
+  background: #01363a;
+  color: #f3fbfb;
+  font: inherit;
+}
+
+.story-upload-modal select {
+  min-height: 48px;
+}
+
+.story-upload-modal textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.story-upload-modal :is(select, textarea):focus {
+  border-color: var(--rteu-319);
+  box-shadow: 0 0 0 3px rgb(68 204 214 / 17%);
+}
+
+.story-upload-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+
+.story-upload-buttons > button {
+  justify-content: center;
+}
+
+.spin-icon {
+  animation: story-spin 800ms linear infinite;
+}
+
+@keyframes story-spin {
+  to { transform: rotate(360deg); }
+}
+
+.story-viewer {
+  position: relative;
+  width: min(460px, 100%);
+  height: min(820px, calc(100vh - 32px));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 30px;
+  background: #011f22;
+  box-shadow: 0 36px 110px rgb(0 0 0 / 58%);
+  animation: modal-in 220ms ease-out both;
+}
+
+.story-viewer > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.story-viewer::after {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(180deg, transparent, rgb(1 20 24 / 96%));
+  content: "";
+}
+
+.story-viewer-close,
+.album-viewer-close {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: rgb(1 31 34 / 58%);
+  color: #ffffff;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.story-viewer-copy {
+  position: absolute;
+  z-index: 2;
+  right: 25px;
+  bottom: 26px;
+  left: 25px;
+  color: #ffffff;
+}
+
+.story-viewer-copy :is(h2, p) {
+  margin: 0;
+}
+
+.story-viewer-copy h2 {
+  margin: 5px 0 10px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 2.15rem;
+}
+
+.story-viewer-copy p {
+  line-height: 1.55;
+}
+
+.story-viewer-copy :is(small, span) {
+  color: rgb(255 255 255 / 76%);
+  font-size: 0.68rem;
+}
+
+.story-viewer-copy span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.album-viewer {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  border: 1px solid #0b7378;
+  border-radius: 30px;
+  padding: 30px;
+  background: #142338;
+  color: #f3fbfb;
+  box-shadow: 0 36px 110px rgb(0 0 0 / 52%);
+  animation: modal-in 220ms ease-out both;
+}
+
+.album-viewer header > .eyebrow {
+  margin: 0 45px 7px 0;
+}
+
+.album-viewer header h2 {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(2.1rem, 5vw, 3.7rem);
+  letter-spacing: -0.045em;
+}
+
+.album-viewer header > p:last-child {
+  max-width: 680px;
+  margin: 10px 0 22px;
+  color: #bfe7e9;
+  line-height: 1.6;
+}
+
+.album-viewer-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.album-viewer-stage > button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #0b7378;
+  border-radius: 50%;
+  background: #01363a;
+  color: #f3fbfb;
+  cursor: pointer;
+}
+
+.album-viewer-image {
+  position: relative;
+  min-height: min(48vh, 440px);
+  overflow: hidden;
+  border: 1px solid #0b7378;
+  border-radius: 23px;
+}
+
+.album-viewer-image::before,
+.album-viewer-image::after {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  content: "";
+}
+
+.album-viewer-image::before {
+  top: 9%;
+  left: 12%;
+  width: 35%;
+  aspect-ratio: 1;
+}
+
+.album-viewer-image::after {
+  right: 9%;
+  bottom: 8%;
+  width: 45%;
+  aspect-ratio: 1;
+}
+
+.album-viewer-image > span {
+  position: absolute;
+  z-index: 1;
+  right: 22px;
+  bottom: 20px;
+  left: 22px;
+  color: #ffffff;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 30%);
+}
+
+.album-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px;
+  margin: 15px 58px 0;
+}
+
+.album-thumbnails button {
+  min-height: 68px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 0.62;
+}
+
+.album-thumbnails button.is-active {
+  border-color: #f3fbfb;
+  opacity: 1;
+}
+
+.album-thumbnails span {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(1 31 34 / 54%);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.album-viewer-counter {
+  margin: 12px 58px 0;
+  color: #bfe7e9;
+  font-size: 0.68rem;
+}
+
+.profile-credit-report {
+  margin-top: 38px;
+}
+
+@media (max-width: 760px) {
+  .story-upload-action {
+    justify-items: start;
+  }
+
+  .story-upload-action > span {
+    text-align: left;
+  }
+
+  .story-upload-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .story-upload-modal,
+  .album-viewer {
+    padding: 23px;
+  }
+
+  .album-viewer-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .album-viewer-image {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 330px;
+  }
+
+  .album-viewer-stage > button {
+    width: 100%;
+    border-radius: 13px;
+  }
+
+  .album-thumbnails {
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: 0;
+  }
+
+  .album-viewer-counter {
+    margin-inline: 0;
+  }
+
+  .profile-credit-report {
+    margin-top: 30px;
+  }
+}

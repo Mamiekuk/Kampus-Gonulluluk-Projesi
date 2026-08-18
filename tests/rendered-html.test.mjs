@@ -123,6 +123,7 @@ test("protects profile, feedback, feed and announcement writes", async () => {
     new Request("http://localhost/api/profil/ilgi-alanlari", { method: "GET" }),
     new Request("http://localhost/api/profil/beceriler", { method: "GET" }),
     new Request("http://localhost/api/kampus-akisi", { method: "GET" }),
+    new Request("http://localhost/api/hikayeler", { method: "GET" }),
     new Request("http://localhost/api/degerlendirmeler", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -185,6 +186,9 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   assert.match(storiesHtml, /Instagram Story/);
   assert.match(storiesHtml, /LinkedIn/);
   assert.match(storiesHtml, /Kampüs Akışı/);
+  assert.match(storiesHtml, /Hikâye ekle/);
+  assert.match(storiesHtml, /Albümü aç/);
+  assert.match(storiesHtml, /24 saatlik paylaşımları/);
   assert.doesNotMatch(storiesHtml, /İsimsiz paylaş/);
 
   const rewardsHtml = await rewardsResponse.text();
@@ -227,10 +231,11 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
   assert.match(profileHtml, /Deneyimini değerlendir/);
   assert.match(profileHtml, /AI beceri çıkarımı/);
   assert.doesNotMatch(profileHtml, /Anonim gönder/);
+  assert.match(profileHtml, /PDF raporu indir/);
   const detailHtml = await eventDetail.text();
   assert.match(detailHtml, /Sağlık, Kültür ve Spor Daire Başkanlığı/);
   assert.match(detailHtml, /sks@erdogan.edu.tr/);
-  assert.match(await academic.text(), /PDF raporu indir/);
+  assert.doesNotMatch(await academic.text(), /PDF raporu indir/);
 });
 
 test("routes event drafts through the configured Qwen model", async () => {

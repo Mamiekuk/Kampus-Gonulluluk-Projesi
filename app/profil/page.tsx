@@ -5,6 +5,7 @@ import { ApplicationHistory } from "@/components/profile/application-history";
 import { InterestMultiSelect } from "@/components/profile/interest-multi-select";
 import { EventFeedback } from "@/components/profile/event-feedback";
 import { SkillInsights } from "@/components/profile/skill-insights";
+import { AktsCreditReport } from "@/components/profile/akts-credit-report";
 
 export const dynamic = "force-dynamic";
 
@@ -105,6 +106,8 @@ export default async function ProfilePage() {
             <InterestMultiSelect />
           </article>
         </section>
+
+        <AktsCreditReport />
 
         <section className="applications-section" id="basvurular">
           <div className="section-heading">
