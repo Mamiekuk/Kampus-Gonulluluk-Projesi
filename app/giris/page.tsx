@@ -28,7 +28,16 @@ export default async function StudentLoginPage() {
   const fullName = user?.fullName ?? user?.displayName ?? "Öğrenci hesabı";
 
   return (
-    <main className="student-login-page">
+    <main
+      id="main-content"
+      className="student-login-page"
+      data-audio-description
+    >
+      <p className="audio-description-only">
+        Sayfa betimlemesi: Kampüs Gönüllülük öğrenci giriş ekranı. Giriş
+        işlemleri sayfanın sol bölümünde; AKTS takibi ve kampüs profili
+        özelliklerini özetleyen bilgi kartları sağ bölümde yer alıyor.
+      </p>
       <header className="student-login-brandbar">
         <span className="brand brand-lockup">
           <span>Kampüs Gönüllülük</span>
