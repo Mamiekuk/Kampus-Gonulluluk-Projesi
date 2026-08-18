@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { headers } from "next/headers";
+import { SiteFooter } from "@/components/site-footer";
 import { UiPreferencesProvider } from "@/components/ui-preferences";
 import "./globals.css";
 
@@ -63,7 +64,10 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${fraunces.variable}`}>
-        <UiPreferencesProvider>{children}</UiPreferencesProvider>
+        <UiPreferencesProvider>
+          {children}
+          <SiteFooter />
+        </UiPreferencesProvider>
       </body>
     </html>
   );

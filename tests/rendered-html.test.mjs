@@ -45,6 +45,9 @@ test("renders the standalone student entry without site navigation", async () =>
   const html = await response.text();
   assert.match(html, /Kampüs hesabınla/);
   assert.match(html, /Öğrenci hesabıyla giriş yap/);
+  assert.match(html, /Üniversite iletişim bilgileri/);
+  assert.match(html, /Kampüste gönüllülüğün güvenilir buluşma noktası/);
+  assert.match(html, /Erişilebilirlik Beyanı/);
   assert.doesNotMatch(html, /class="site-header"/);
 });
 

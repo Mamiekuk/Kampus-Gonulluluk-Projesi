@@ -350,13 +350,6 @@ export default function Home() {
         </dl>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/">
-          Kampüs Gönüllülük
-        </Link>
-        <p>Üniversite topluluğunu iyilik etrafında buluşturur.</p>
-        <span>© 2026 Kampüs Gönüllülük</span>
-      </footer>
     </main>
   );
 }
