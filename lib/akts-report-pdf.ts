@@ -83,7 +83,36 @@ function drawLabel(context: CanvasRenderingContext2D, label: string, value: stri
   context.fillText(value, x, 650);
 }
 
-async function drawReport() {
+function drawFittedText(
+  context: CanvasRenderingContext2D,
+  value: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  initialSize: number,
+) {
+  let fontSize = initialSize;
+  context.font = `700 ${fontSize}px Arial, sans-serif`;
+  while (fontSize > 24 && context.measureText(value).width > maxWidth) {
+    fontSize -= 2;
+    context.font = `700 ${fontSize}px Arial, sans-serif`;
+  }
+  context.fillText(value, x, y);
+}
+
+function reportFileName(studentName: string) {
+  const safeName = studentName
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 64);
+  return `rteu-akts-kredi-raporu-${safeName || "ogrenci"}.pdf`;
+}
+
+async function drawReport(studentName: string) {
   const canvas = document.createElement("canvas");
   canvas.width = PAGE_WIDTH;
   canvas.height = PAGE_HEIGHT;
@@ -117,8 +146,7 @@ async function drawReport() {
   context.font = "700 22px Arial, sans-serif";
   context.fillText("ÖĞRENCİ", 128, 415);
   context.fillStyle = "#012c30";
-  context.font = "700 42px Arial, sans-serif";
-  context.fillText("Elif Yılmaz", 128, 472);
+  drawFittedText(context, studentName, 128, 472, 640, 42);
   context.textAlign = "right";
   context.fillStyle = "#076f74";
   context.font = "700 21px Arial, sans-serif";
@@ -184,11 +212,11 @@ async function drawReport() {
   return canvas;
 }
 
-export async function downloadAktsReport() {
-  const canvas = await drawReport();
+export async function downloadAktsReport(studentName: string) {
+  const canvas = await drawReport(studentName);
   const jpeg = new Uint8Array(await (await canvasToJpeg(canvas)).arrayBuffer());
   const pdf = buildImagePdf(jpeg);
-  const fileName = "rteu-akts-kredi-raporu-elif-yilmaz.pdf";
+  const fileName = reportFileName(studentName);
   const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;

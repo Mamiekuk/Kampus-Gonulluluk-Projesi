@@ -2,7 +2,7 @@ import type { ChatGPTUser } from "@/app/chatgpt-auth";
 
 export type DatabaseBinding = import("@cloudflare/workers-types").D1Database;
 
-export const featuredEventId = "demo-event-ai-hackathon";
+export const featuredEventId = "public-event:yapay-zeka-ile-iyilik-hackathonu";
 
 export async function getDatabase(): Promise<DatabaseBinding> {
   const { env } = await import("cloudflare:workers");

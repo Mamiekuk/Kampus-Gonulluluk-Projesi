@@ -4,7 +4,7 @@ import { Download, FileCheck2 } from "lucide-react";
 import { useState } from "react";
 import { downloadAktsReport } from "@/lib/akts-report-pdf";
 
-export function AktsCreditReport() {
+export function AktsCreditReport({ studentName }: { studentName: string }) {
   const [downloading, setDownloading] = useState(false);
   const [downloadMessage, setDownloadMessage] = useState("");
 
@@ -12,7 +12,7 @@ export function AktsCreditReport() {
     setDownloading(true);
     setDownloadMessage("");
     try {
-      await downloadAktsReport();
+      await downloadAktsReport(studentName);
       setDownloadMessage("PDF raporu indirildi.");
     } catch {
       setDownloadMessage("PDF raporu oluşturulamadı. Lütfen tekrar deneyin.");
@@ -27,7 +27,7 @@ export function AktsCreditReport() {
         <span className="feature-icon sage"><FileCheck2 aria-hidden="true" /></span>
         <p className="eyebrow">Sosyal sorumluluk dersi</p>
         <h2 id="akts-report-title">AKTS kredi raporu hazır</h2>
-        <p>Elif Yılmaz’ın onaylı 32 saati; etkinlik, kazanım ve organizatör doğrulamalarıyla resmî rapora dönüştürüldü.</p>
+        <p>{studentName} için onaylanan 32 saat; etkinlik, kazanım ve organizatör doğrulamalarıyla resmî rapora dönüştürüldü.</p>
       </div>
       <dl>
         <div><dt>Onaylı saat</dt><dd>32</dd></div>
@@ -43,4 +43,3 @@ export function AktsCreditReport() {
     </section>
   );
 }
-

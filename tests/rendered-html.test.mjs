@@ -232,6 +232,8 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
   assert.match(profileHtml, /AI beceri çıkarımı/);
   assert.doesNotMatch(profileHtml, /Anonim gönder/);
   assert.match(profileHtml, /PDF raporu indir/);
+  assert.match(profileHtml, /ogrenci@universite\.edu\.tr(?:<!-- -->)? için onaylanan 32 saat/);
+  assert.doesNotMatch(profileHtml, /Elif Yılmaz/);
   const detailHtml = await eventDetail.text();
   assert.match(detailHtml, /Sağlık, Kültür ve Spor Daire Başkanlığı/);
   assert.match(detailHtml, /sks@erdogan.edu.tr/);

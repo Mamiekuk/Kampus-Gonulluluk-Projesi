@@ -185,7 +185,8 @@ export async function POST(request: Request) {
       { success: true, data: { id: storyId, expiresAt }, message: "Hikâyen 24 saat boyunca yayında olacak." },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    console.error("Kampüs hikâyesi yüklenemedi.", error);
     if (uploadedKey && bucket) {
       try {
         await bucket.delete(uploadedKey);
@@ -199,4 +200,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

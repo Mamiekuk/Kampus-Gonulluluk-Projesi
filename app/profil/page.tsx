@@ -19,6 +19,7 @@ export default async function ProfilePage() {
   const user = await getChatGPTUser();
   const fullName = user?.fullName ?? "Yeni Öğrenci";
   const firstName = fullName.split(/\s+/)[0] || "öğrenci";
+  const reportStudentName = user?.fullName ?? user?.displayName ?? user?.email ?? "Öğrenci";
 
   return (
     <main>
@@ -107,7 +108,7 @@ export default async function ProfilePage() {
           </article>
         </section>
 
-        <AktsCreditReport />
+        <AktsCreditReport studentName={reportStudentName} />
 
         <section className="applications-section" id="basvurular">
           <div className="section-heading">

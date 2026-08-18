@@ -1,18 +1,18 @@
 export const storyEventOptions = [
   {
-    id: "demo-event-ai-hackathon",
+    id: "public-event:yapay-zeka-ile-iyilik-hackathonu",
     slug: "yapay-zeka-ile-iyilik-hackathonu",
     name: "Yapay Zekâ ile İyilik Hackathonu",
     club: "IEEE Öğrenci Kolu",
   },
   {
-    id: "demo-event-coast-solidarity",
+    id: "public-event:kiyi-temizligi-dayanisma-gunu",
     slug: "kiyi-temizligi-dayanisma-gunu",
     name: "Kıyı Temizliği Dayanışma Günü",
     club: "Sürdürülebilir Kampüs",
   },
   {
-    id: "demo-event-coding-workshop",
+    id: "public-event:cocuklar-icin-kodlama-atolyesi",
     slug: "cocuklar-icin-kodlama-atolyesi",
     name: "Çocuklar İçin Kodlama Atölyesi",
     club: "Bilgisayar Topluluğu",
@@ -42,4 +42,3 @@ export const eventAlbums = [
     moments: ["Tanışma çemberi", "İlk kodlar", "Eşli çalışma", "Oyun tasarımı", "Proje denemeleri", "Sertifika anı"],
   },
 ] as const;
-
