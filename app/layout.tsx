@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { headers } from "next/headers";
-import { AccessibilityReader } from "@/components/accessibility-reader";
 import { UiPreferencesProvider } from "@/components/ui-preferences";
 import "./globals.css";
 
@@ -64,13 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${fraunces.variable}`}>
-        <a className="skip-link" href="#main-content">
-          Ana içeriğe geç
-        </a>
-        <UiPreferencesProvider>
-          {children}
-          <AccessibilityReader />
-        </UiPreferencesProvider>
+        <UiPreferencesProvider>{children}</UiPreferencesProvider>
       </body>
     </html>
   );
