@@ -34,10 +34,10 @@ export default async function StudentLoginPage() {
           <span>Kampüs Gönüllülük</span>
           <Image
             className="rteu-brand-logo"
-            src="/rteu-logo.png"
+            src="/rteu-logo-official-horizontal.png"
             alt="Recep Tayyip Erdoğan Üniversitesi"
-            width={755}
-            height={211}
+            width={1632}
+            height={593}
             priority
           />
         </span>
