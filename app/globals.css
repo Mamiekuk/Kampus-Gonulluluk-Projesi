@@ -3725,7 +3725,7 @@ a {
   height: auto;
   display: block;
   flex: 0 0 auto;
-  filter: grayscale(1) contrast(1000%);
+  filter: brightness(0.515) grayscale(1) contrast(10000%);
   mix-blend-mode: screen;
 }
 
