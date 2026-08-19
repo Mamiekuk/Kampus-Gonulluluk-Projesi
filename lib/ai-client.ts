@@ -44,10 +44,13 @@ export async function requestAi<T>(
     | "skill_extract",
   input: Record<string, unknown>,
 ): Promise<T> {
+  const locale = typeof document !== "undefined" && document.documentElement.lang === "en"
+    ? "en"
+    : "tr";
   const response = await fetch("/api/yapay-zeka", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ task, input }),
+    body: JSON.stringify({ task, input, locale }),
   });
   const result = (await response.json()) as AiResponse<T>;
   if (!response.ok || !result.success || !result.data) {

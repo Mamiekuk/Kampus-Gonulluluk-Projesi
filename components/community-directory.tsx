@@ -73,7 +73,7 @@ export function CommunityDirectory() {
             <span className="community-number">{String(community.sira).padStart(3, "0")}</span>
             <div>
               <p>RTEÜ onaylı topluluk</p>
-              <h3>{community.ad}</h3>
+              <h3 data-no-translate>{community.ad}</h3>
             </div>
             <BadgeCheck aria-label="Doğrulanmış topluluk" />
             {community.url ? (

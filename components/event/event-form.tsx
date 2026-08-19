@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, RotateCcw, Search, Sparkles, WandSparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Controller,
   type FieldPath,
@@ -20,6 +20,7 @@ import { FileUploadField } from "@/components/event/file-upload-field";
 import { FormNavigation } from "@/components/event/form-navigation";
 import { FormStep } from "@/components/event/form-step";
 import { requestAi, type EventDraft } from "@/lib/ai-client";
+import { usePreferences } from "@/components/ui-preferences";
 import {
   birimOnerileri,
   etkinlikTemasiOptions,
@@ -77,6 +78,7 @@ function generatedId() {
 }
 
 export function EventForm() {
+  const { locale } = usePreferences();
   const [step, setStep] = useState(0);
   const [files, setFiles] = useState<EventFiles>(emptyFiles);
   const [busy, setBusy] = useState(false);
@@ -88,6 +90,11 @@ export function EventForm() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState("");
   const [aiMaterials, setAiMaterials] = useState<string[]>([]);
+  useEffect(() => {
+    setAiKeywords((current) => ["eğitim, teknoloji, çocuklar", "education, technology, children"].includes(current)
+      ? locale === "en" ? "education, technology, children" : "eğitim, teknoloji, çocuklar"
+      : current);
+  }, [locale]);
   const autoId = useMemo(() => generatedId(), []);
   const {
     register,

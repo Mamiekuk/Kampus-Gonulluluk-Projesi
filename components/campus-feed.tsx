@@ -2,6 +2,7 @@
 
 import { Camera, CheckCircle2, Heart, ImagePlus, Send, Sparkles } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
+import { usePreferences } from "@/components/ui-preferences";
 
 type FeedPost = {
   id: string;
@@ -19,6 +20,7 @@ const samplePosts: FeedPost[] = [
 ];
 
 export function CampusFeed() {
+  const { locale } = usePreferences();
   const [posts, setPosts] = useState<FeedPost[]>(samplePosts);
   const [eventName, setEventName] = useState("Kıyı Temizliği Dayanışma Günü");
   const [experience, setExperience] = useState("");
@@ -26,6 +28,12 @@ export function CampusFeed() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setEventName((current) => ["Kıyı Temizliği Dayanışma Günü", "Coastal Cleanup Solidarity Day"].includes(current)
+      ? locale === "en" ? "Coastal Cleanup Solidarity Day" : "Kıyı Temizliği Dayanışma Günü"
+      : current);
+  }, [locale]);
   const [liked, setLiked] = useState<string[]>([]);
 
   async function loadPosts() {

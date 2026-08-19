@@ -14,6 +14,7 @@ import {
   chatGPTSignOutPath,
   getChatGPTUser,
 } from "@/app/chatgpt-auth";
+import { PreferenceControls } from "@/components/ui-preferences";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,10 @@ export default async function StudentLoginPage() {
             priority
           />
         </span>
-        <span>Öğrenci portalı</span>
+        <div className="student-login-header-actions">
+          <span>Öğrenci portalı</span>
+          <PreferenceControls />
+        </div>
       </header>
       <section className="student-login-shell">
         <div className="student-login-copy">

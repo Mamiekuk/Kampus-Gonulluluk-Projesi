@@ -2,21 +2,37 @@
 
 import { ArrowRight, Bot, Send, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { requestAi, type AssistantAnswer } from "@/lib/ai-client";
 import { etkinlikler } from "@/lib/demo-data";
+import { usePreferences } from "@/components/ui-preferences";
 
-const examples = [
-  "Bu hafta sonu boşum, hayvanlarla ilgili ne yapabilirim?",
-  "Teknolojiyle sosyal fayda üretmek istiyorum.",
-  "Mühendislik Fakültesine yakın fırsat var mı?",
-];
+const examplesByLocale = {
+  tr: [
+    "Bu hafta sonu boşum, hayvanlarla ilgili ne yapabilirim?",
+    "Teknolojiyle sosyal fayda üretmek istiyorum.",
+    "Mühendislik Fakültesine yakın fırsat var mı?",
+  ],
+  en: [
+    "I’m free this weekend; what can I do to help animals?",
+    "I want to create social impact through technology.",
+    "Are there opportunities near the Faculty of Engineering?",
+  ],
+} as const;
 
 export function AiGoodnessAssistant() {
-  const [question, setQuestion] = useState(examples[0]);
+  const { locale } = usePreferences();
+  const examples = examplesByLocale[locale];
+  const [question, setQuestion] = useState<string>(examplesByLocale.tr[0]);
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setQuestion((current) => Object.values(examplesByLocale).flat().includes(current as never)
+      ? examplesByLocale[locale][0]
+      : current);
+  }, [locale]);
 
   async function ask(event?: FormEvent) {
     event?.preventDefault();

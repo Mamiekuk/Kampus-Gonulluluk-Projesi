@@ -1,9 +1,22 @@
 "use client";
 
 import { CheckCircle2, Mail, MessageCircleMore, Radio, Send, Smartphone } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { usePreferences } from "@/components/ui-preferences";
+
+const announcementDefaults = {
+  tr: {
+    title: "Hackathon katılımcı bilgilendirmesi",
+    message: "Etkinliğimiz 12 Ağustos saat 10.00'da Mühendislik Fakültesi girişinde başlayacaktır. Lütfen 15 dakika önce hazır olun.",
+  },
+  en: {
+    title: "Hackathon participant information",
+    message: "Our event will begin at 10:00 on August 12 at the Faculty of Engineering entrance. Please be ready 15 minutes early.",
+  },
+} as const;
 
 export function BulkAnnouncement() {
+  const { locale } = usePreferences();
   const [title, setTitle] = useState("Hackathon katılımcı bilgilendirmesi");
   const [message, setMessage] = useState("Etkinliğimiz 12 Ağustos saat 10.00'da Mühendislik Fakültesi girişinde başlayacaktır. Lütfen 15 dakika önce hazır olun.");
   const [whatsappLink, setWhatsappLink] = useState("");
@@ -12,6 +25,15 @@ export function BulkAnnouncement() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ message: string; emails: string[]; smsProviderRequired: boolean } | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setTitle((current) => Object.values(announcementDefaults).some((item) => item.title === current)
+      ? announcementDefaults[locale].title
+      : current);
+    setMessage((current) => Object.values(announcementDefaults).some((item) => item.message === current)
+      ? announcementDefaults[locale].message
+      : current);
+  }, [locale]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

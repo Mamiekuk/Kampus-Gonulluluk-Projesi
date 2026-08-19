@@ -7559,7 +7559,13 @@ html[data-theme="dark"] .primary-button:hover {
   border-bottom: 1px solid rgb(181 221 224 / 70%);
 }
 
-.student-login-brandbar > span:last-child {
+.student-login-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-login-header-actions > span {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 8px 12px;
@@ -8067,7 +8073,11 @@ html[data-theme="dark"] .login-orbit {
     width: 82px;
   }
 
-  .student-login-brandbar > span:last-child {
+  .student-login-header-actions {
+    gap: 6px;
+  }
+
+  .student-login-header-actions > span {
     padding: 6px 9px;
     font-size: 0.56rem;
   }
