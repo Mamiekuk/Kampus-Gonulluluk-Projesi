@@ -194,6 +194,11 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   const rewardsHtml = await rewardsResponse.text();
   assert.match(rewardsHtml, /Kazanılan rozetler/);
   assert.match(rewardsHtml, /Instagram Story/);
+  assert.match(rewardsHtml, /Kampüs kahvesi/);
+  assert.match(rewardsHtml, /RTEÜ kırtasiye seti/);
+  assert.match(rewardsHtml, /Çaykur çay hediye paketi/);
+  assert.match(rewardsHtml, /Çaykur Rizespor forması/);
+  assert.doesNotMatch(rewardsHtml, /Bahar festivali bileti/);
 
   const campusPlusHtml = await campusPlusResponse.text();
   assert.match(campusPlusHtml, /Kampüste yap, keşfet, yararlan/);

@@ -2276,13 +2276,19 @@ html[data-theme="dark"] .event-results-heading > button {
   background: var(--blue-pale);
 }
 
-.reward-card:nth-child(2) .reward-art { background: var(--sage-pale); }
-.reward-card:nth-child(3) .reward-art { background: var(--sand); }
-.reward-card:nth-child(4) .reward-art { background: #d8f3f5; }
+.reward-art-stationery { background: var(--sage-pale); }
+.reward-art-tea { background: var(--sand); }
+.reward-art-jersey {
+  background:
+    linear-gradient(135deg, transparent 45%, rgb(255 255 255 / 22%) 45% 55%, transparent 55%),
+    linear-gradient(90deg, #198c52 0 33%, #f6fbff 33% 66%, #1569a8 66%);
+  color: var(--navy);
+}
 
 .reward-art svg {
   width: 52px;
   height: 52px;
+  stroke-width: 1.6;
 }
 
 .reward-art span {

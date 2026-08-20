@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Check, Gift, LockKeyhole, Sparkles, Ticket } from "lucide-react";
+import { Award, Check, Coffee, Gift, LockKeyhole, NotebookPen, PackageOpen, Shirt, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { rewards } from "@/lib/platform-data";
 import { SocialShareButtons } from "@/components/social-share-buttons";
@@ -19,6 +19,13 @@ const earnedBadges = [
     description: "Çevresel etki odaklı bir gönüllülük projesine katkı sundum.",
   },
 ];
+
+const rewardIcons = {
+  coffee: Coffee,
+  stationery: NotebookPen,
+  tea: PackageOpen,
+  jersey: Shirt,
+} as const;
 
 type RewardsMarketProps = {
   embedded?: boolean;
@@ -93,9 +100,10 @@ export function RewardsMarket({ embedded = false }: RewardsMarketProps) {
           {rewards.map((reward) => {
             const isClaimed = claimed.includes(reward.id);
             const canClaim = balance >= reward.puan && !isClaimed;
+            const RewardIcon = rewardIcons[reward.id];
             return (
               <article className="reward-card paper-card" key={reward.id}>
-                <div className="reward-art"><Ticket aria-hidden="true" /><span>{reward.kategori}</span></div>
+                <div className={`reward-art reward-art-${reward.id}`}><RewardIcon aria-hidden="true" /><span>{reward.kategori}</span></div>
                 <div className="reward-body">
                   <p>{reward.sponsor}</p>
                   <h3>{reward.ad}</h3>

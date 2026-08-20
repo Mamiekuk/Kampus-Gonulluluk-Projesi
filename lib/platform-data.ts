@@ -77,9 +77,9 @@ export const facultyImpact = [
 
 export const rewards = [
   { id: "coffee", ad: "Kampüs kahvesi", sponsor: "Merkez Kafe", puan: 350, stok: 24, kategori: "Yeme & içme" },
-  { id: "book", ad: "%20 kitabevi indirimi", sponsor: "Kampüs Kitap", puan: 700, stok: 12, kategori: "Eğitim" },
-  { id: "theatre", ad: "Tiyatro bileti çekilişi", sponsor: "Kültür Merkezi", puan: 900, stok: 40, kategori: "Kültür" },
-  { id: "festival", ad: "Bahar festivali bileti", sponsor: "Öğrenci Dekanlığı", puan: 1500, stok: 8, kategori: "Deneyim" },
+  { id: "stationery", ad: "RTEÜ kırtasiye seti", sponsor: "RTEÜ Ürünleri", puan: 650, stok: 18, kategori: "Kampüs yaşamı" },
+  { id: "tea", ad: "Çaykur çay hediye paketi", sponsor: "Çaykur", puan: 900, stok: 20, kategori: "Yerel lezzet" },
+  { id: "jersey", ad: "Çaykur Rizespor forması", sponsor: "Çaykur Rizespor", puan: 1500, stok: 8, kategori: "Özel ödül" },
 ] as const;
 
 export const campusLocations = [
