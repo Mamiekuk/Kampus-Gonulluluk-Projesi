@@ -196,8 +196,12 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   assert.match(rewardsHtml, /Instagram Story/);
   assert.match(rewardsHtml, /Kampüs kahvesi/);
   assert.match(rewardsHtml, /RTEÜ kırtasiye seti/);
-  assert.match(rewardsHtml, /Çaykur çay hediye paketi/);
+  assert.match(rewardsHtml, /RTEÜ tişört ve şapka seti/);
   assert.match(rewardsHtml, /Çaykur Rizespor forması/);
+  assert.match(rewardsHtml, /750(?:<!-- -->)? puan/);
+  assert.match(rewardsHtml, /1100(?:<!-- -->)? puan/);
+  assert.match(rewardsHtml, /2200(?:<!-- -->)? puan/);
+  assert.doesNotMatch(rewardsHtml, /Çaykur çay hediye paketi/);
   assert.doesNotMatch(rewardsHtml, /Bahar festivali bileti/);
 
   const campusPlusHtml = await campusPlusResponse.text();

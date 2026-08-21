@@ -2277,7 +2277,11 @@ html[data-theme="dark"] .event-results-heading > button {
 }
 
 .reward-art-stationery { background: var(--sage-pale); }
-.reward-art-tea { background: var(--sand); }
+.reward-art-apparel {
+  background:
+    radial-gradient(circle at 82% 28%, rgb(255 255 255 / 30%) 0 12%, transparent 13%),
+    linear-gradient(135deg, var(--sand), #68b9c1);
+}
 .reward-art-jersey {
   background:
     linear-gradient(135deg, transparent 45%, rgb(255 255 255 / 22%) 45% 55%, transparent 55%),

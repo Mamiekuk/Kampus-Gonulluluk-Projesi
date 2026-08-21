@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Check, Coffee, Gift, LockKeyhole, NotebookPen, PackageOpen, Shirt, Sparkles } from "lucide-react";
+import { Award, Check, Coffee, Gift, LockKeyhole, NotebookPen, Shirt, Sparkles, Trophy } from "lucide-react";
 import { useState } from "react";
 import { rewards } from "@/lib/platform-data";
 import { SocialShareButtons } from "@/components/social-share-buttons";
@@ -23,8 +23,8 @@ const earnedBadges = [
 const rewardIcons = {
   coffee: Coffee,
   stationery: NotebookPen,
-  tea: PackageOpen,
-  jersey: Shirt,
+  apparel: Shirt,
+  jersey: Trophy,
 } as const;
 
 type RewardsMarketProps = {
