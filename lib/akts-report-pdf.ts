@@ -1,5 +1,12 @@
+import type { SocialTranscript } from "@/lib/social-transcript";
+
 const PAGE_WIDTH = 1240;
 const PAGE_HEIGHT = 1754;
+const ROWS_PER_PAGE = 5;
+
+function formatHours(minutes: number) {
+  return (minutes / 60).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+}
 
 function encode(value: string) {
   return new TextEncoder().encode(value);
@@ -26,23 +33,29 @@ function canvasToJpeg(canvas: HTMLCanvasElement) {
   });
 }
 
-function buildImagePdf(jpeg: Uint8Array) {
+function buildImagePdf(pages: Uint8Array[]) {
   const content = encode("q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n");
-  const objects = [
+  const pageIds = pages.map((_, index) => `${3 + index * 3} 0 R`).join(" ");
+  const objects: Uint8Array[] = [
     encode("<< /Type /Catalog /Pages 2 0 R >>"),
-    encode("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
-    encode("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"),
-    joinBytes([
-      encode(`<< /Type /XObject /Subtype /Image /Width ${PAGE_WIDTH} /Height ${PAGE_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`),
-      jpeg,
-      encode("\nendstream"),
-    ]),
-    joinBytes([
-      encode(`<< /Length ${content.length} >>\nstream\n`),
-      content,
-      encode("endstream"),
-    ]),
+    encode(`<< /Type /Pages /Kids [${pageIds}] /Count ${pages.length} >>`),
   ];
+  pages.forEach((jpeg, index) => {
+    const pageId = 3 + index * 3;
+    objects.push(
+      encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${pageId + 1} 0 R >> >> /Contents ${pageId + 2} 0 R >>`),
+      joinBytes([
+        encode(`<< /Type /XObject /Subtype /Image /Width ${PAGE_WIDTH} /Height ${PAGE_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`),
+        jpeg,
+        encode("\nendstream"),
+      ]),
+      joinBytes([
+        encode(`<< /Length ${content.length} >>\nstream\n`),
+        content,
+        encode("endstream"),
+      ]),
+    );
+  });
 
   const header = joinBytes([
     encode("%PDF-1.4\n%"),
@@ -97,7 +110,7 @@ function drawFittedText(
     fontSize -= 2;
     context.font = `700 ${fontSize}px Arial, sans-serif`;
   }
-  context.fillText(value, x, y);
+  context.fillText(value, x, y, maxWidth);
 }
 
 function reportFileName(studentName: string) {
@@ -109,10 +122,10 @@ function reportFileName(studentName: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 64);
-  return `rteu-akts-kredi-raporu-${safeName || "ogrenci"}.pdf`;
+  return `rteu-sosyal-transkript-kaydi-${safeName || "ogrenci"}.pdf`;
 }
 
-async function drawReport(studentName: string) {
+async function drawReport(studentName: string, transcript: SocialTranscript, pageIndex: number, totalPages: number) {
   const canvas = document.createElement("canvas");
   canvas.width = PAGE_WIDTH;
   canvas.height = PAGE_HEIGHT;
@@ -133,9 +146,9 @@ async function drawReport(studentName: string) {
   context.fillText("RECEP TAYYİP ERDOĞAN ÜNİVERSİTESİ", 88, 92);
   context.fillStyle = "#ffffff";
   context.font = "700 68px Arial, sans-serif";
-  context.fillText("AKTS Kredi Raporu", 88, 190);
+  context.fillText("Katılım Kaydı", 88, 190);
   context.font = "400 30px Arial, sans-serif";
-  context.fillText("Kampüs Gönüllülük Platformu · Sosyal Sorumluluk Dersi", 88, 250);
+  context.fillText("Kampüs Gönüllülük Platformu · Sosyal Transkript Hazırlığı", 88, 250);
   context.fillStyle = "rgba(255,255,255,.74)";
   context.font = "400 23px Arial, sans-serif";
   context.fillText("Etkinlik, kazanım ve organizatör doğrulamalarından oluşturulmuştur.", 88, 310);
@@ -156,9 +169,9 @@ async function drawReport(studentName: string) {
   context.fillText(new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "long", year: "numeric" }).format(new Date()), 1112, 468);
   context.textAlign = "left";
 
-  drawLabel(context, "Onaylı saat", "32 saat", 88);
-  drawLabel(context, "Önerilen kredi", "2 AKTS", 460);
-  drawLabel(context, "Etkinlik", "5", 860);
+  drawLabel(context, "Onaylı saat", `${formatHours(transcript.totalMinutes)} saat`, 88);
+  drawLabel(context, "Doğrulama", String(transcript.completedEvents), 460);
+  drawLabel(context, "Etkinlik", String(transcript.records.length), 860);
 
   context.strokeStyle = "#b5dde0";
   context.lineWidth = 2;
@@ -171,26 +184,23 @@ async function drawReport(studentName: string) {
   context.font = "700 38px Arial, sans-serif";
   context.fillText("Onaylı gönüllülük kayıtları", 88, 780);
 
-  const rows = [
-    ["Kıyı Temizliği Dayanışma Günü", "8 saat"],
-    ["Yapay Zekâ ile İyilik Hackathonu", "10 saat"],
-    ["Çocuklar İçin Kodlama Atölyesi", "6 saat"],
-    ["Sesli Kitap Günü", "4 saat"],
-    ["Sosyal Etki Buluşması", "4 saat"],
-  ];
-  rows.forEach(([name, hours], index) => {
+  const rows = transcript.records.slice(pageIndex * ROWS_PER_PAGE, (pageIndex + 1) * ROWS_PER_PAGE);
+  rows.forEach((record, index) => {
     const y = 845 + index * 105;
     context.fillStyle = index % 2 === 0 ? "#e1f4f5" : "#ffffff";
     context.fillRect(88, y, 1064, 82);
     context.fillStyle = "#079ca5";
     context.font = "700 23px Arial, sans-serif";
-    context.fillText(String(index + 1).padStart(2, "0"), 120, y + 51);
+    context.fillText(String(pageIndex * ROWS_PER_PAGE + index + 1).padStart(2, "0"), 120, y + 45);
     context.fillStyle = "#012c30";
-    context.font = "700 26px Arial, sans-serif";
-    context.fillText(name, 190, y + 51);
+    drawFittedText(context, record.eventName, 190, y + 39, 700, 26);
+    context.font = "400 19px Arial, sans-serif";
+    const eventDate = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(record.eventDate));
+    context.fillText(`${eventDate} · Doğrulayan: ${record.verifiedBy}`, 190, y + 67);
     context.textAlign = "right";
     context.fillStyle = "#026065";
-    context.fillText(hours, 1110, y + 51);
+    context.font = "700 24px Arial, sans-serif";
+    context.fillText(`${formatHours(record.minutes)} saat`, 1110, y + 51);
     context.textAlign = "left";
   });
 
@@ -201,21 +211,26 @@ async function drawReport(studentName: string) {
   context.fillText("DOĞRULAMA DURUMU", 128, 1465);
   context.fillStyle = "#ffffff";
   context.font = "700 30px Arial, sans-serif";
-  context.fillText("Katılım ve organizatör onayları tamamlandı", 128, 1522);
+  context.fillText("Bu sayfadaki katılımlar organizatörce doğrulandı", 128, 1522);
 
   context.fillStyle = "#466b6e";
   context.font = "400 21px Arial, sans-serif";
-  context.fillText("Bu rapor platformdaki doğrulanmış katılım kayıtlarından otomatik üretilmiştir.", 88, 1655);
+  context.fillText("Platform kaydıdır; resmî sosyal transkript veya AKTS onayı yerine geçmez.", 88, 1655);
   context.textAlign = "right";
-  context.fillText("Kampüs Gönüllülük · RTEÜ", 1152, 1655);
+  context.fillText(`${pageIndex + 1} / ${totalPages}`, 1152, 1690);
 
   return canvas;
 }
 
-export async function downloadAktsReport(studentName: string) {
-  const canvas = await drawReport(studentName);
-  const jpeg = new Uint8Array(await (await canvasToJpeg(canvas)).arrayBuffer());
-  const pdf = buildImagePdf(jpeg);
+export async function downloadSocialTranscript(studentName: string, transcript: SocialTranscript) {
+  if (!transcript.records.length) throw new Error("Doğrulanmış katılım kaydı bulunmuyor.");
+  const totalPages = Math.ceil(transcript.records.length / ROWS_PER_PAGE);
+  const pages: Uint8Array[] = [];
+  for (let index = 0; index < totalPages; index++) {
+    const canvas = await drawReport(studentName, transcript, index, totalPages);
+    pages.push(new Uint8Array(await (await canvasToJpeg(canvas)).arrayBuffer()));
+  }
+  const pdf = buildImagePdf(pages);
   const fileName = reportFileName(studentName);
   const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
   const link = document.createElement("a");

@@ -6,18 +6,19 @@ import {
   ChevronDown,
   ClipboardCheck,
   Clock3,
-  Plus,
   UserRoundCheck,
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ApplicationTable,
   type ApplicationSummary,
+  type ManagedEvent,
 } from "@/components/dashboard/application-table";
 import { SiteHeader } from "@/components/site-header";
 import { BulkAnnouncement } from "@/components/dashboard/bulk-announcement";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const emptySummary: ApplicationSummary = {
   total: 0,
@@ -30,6 +31,18 @@ const emptySummary: ApplicationSummary = {
 export default function DashboardPage() {
   const [summary, setSummary] = useState(emptySummary);
   const [toast, setToast] = useState("");
+  const [testRole, setTestRole] = useState<string | null>(null);
+  const [events, setEvents] = useState<ManagedEvent[]>([]);
+  const [selectedEvent, setSelectedEvent] = useState<ManagedEvent | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const [eventMenuOpen, setEventMenuOpen] = useState(false);
+
+  useEffect(() => {
+    void fetch("/api/hesap/ben", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((account: { role?: string } | null) => setTestRole(account?.role ?? null))
+      .catch(() => setTestRole(null));
+  }, []);
 
   const handleSummary = useCallback((next: ApplicationSummary) => {
     setSummary(next);
@@ -40,6 +53,18 @@ export default function DashboardPage() {
     window.setTimeout(() => setToast(""), 4600);
   }, []);
 
+  const handleEventData = useCallback((event: ManagedEvent | null, available: ManagedEvent[]) => {
+    setSelectedEvent(event);
+    setEvents(available);
+  }, []);
+
+  const eventDate = selectedEvent ? new Date(selectedEvent.startsAt) : null;
+  const validDate = eventDate && !Number.isNaN(eventDate.getTime());
+  const capacity = selectedEvent?.capacity ?? 0;
+  const eventDay = validDate ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", timeZone: "Europe/Istanbul" }).format(eventDate) : "–";
+  const eventMonth = validDate ? new Intl.DateTimeFormat("tr-TR", { month: "short", timeZone: "Europe/Istanbul" }).format(eventDate) : "";
+  const eventFullDate = validDate ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" }).format(eventDate) : "Tarih belirtilmedi";
+
   return (
     <main>
       <SiteHeader />
@@ -48,15 +73,17 @@ export default function DashboardPage() {
           <div>
             <p className="eyebrow">Kulüp &amp; STK yönetim paneli</p>
             <h1>Etkiyi birlikte yönet.</h1>
+            {testRole === "SUPER_ADMIN" && <p role="status">Süper admin test hesabı · Yalnızca test kayıtları</p>}
             <p>
-              Başvuruları değerlendir, yoklamayı tamamla ve gönüllülük
-              saatlerini tek ekrandan doğrula.
+              Bu panel önceki platform başvurularını ve test kayıtlarını gösterir.
+              Yeni öğrenci başvuruları ayrı Topluluk Yönetim Sistemi üzerinden yürütülür;
+              bu sisteme bağlantı olmadığı için burada görünmez.
             </p>
           </div>
-          <Link className="primary-button" href="/etkinlikler/yeni">
-            <Plus aria-hidden="true" size={18} />
-            Yeni etkinlik oluştur
-          </Link>
+          <div className="dashboard-heading-actions">
+            {testRole === "SUPER_ADMIN" && <Link className="secondary-button" href="/test-yonetim">Süper admin paneli</Link>}
+            <SignOutButton />
+          </div>
         </section>
 
         <nav className="dashboard-quick-nav" aria-label="Hızlı erişim">
@@ -69,9 +96,6 @@ export default function DashboardPage() {
           <a href="#yoklama">
             <ClipboardCheck aria-hidden="true" size={18} /> Yoklama &amp; saat
           </a>
-          <Link href="/etkinlikler/yeni">
-            <Plus aria-hidden="true" size={18} /> Etkinlik oluştur
-          </Link>
         </nav>
 
         <section id="ozet" className="metric-grid" aria-label="Organizatör özeti">
@@ -104,32 +128,43 @@ export default function DashboardPage() {
         <section className="dashboard-event paper-card">
           <div className="dashboard-event-head">
             <div className="event-selector-art">
-              <span>12</span>
-              <small>Ağu</small>
+              <span>{eventDay}</span>
+              <small>{eventMonth}</small>
             </div>
             <div>
               <p className="eyebrow">Seçili etkinlik</p>
-              <h2>Yapay Zekâ ile İyilik Hackathonu</h2>
-              <span>12 Ağustos 2026 · Mühendislik Fakültesi</span>
+              <h2>{selectedEvent?.name ?? (events.length ? "Etkinlik yükleniyor…" : "Henüz etkinliğin yok")}</h2>
+              <span>{eventFullDate}{selectedEvent?.location ? ` · ${selectedEvent.location}` : ""}</span>
             </div>
-            <button type="button" aria-label="Başka etkinlik seç">
-              Başka etkinlik
-              <ChevronDown aria-hidden="true" size={17} />
-            </button>
+            <div className="dashboard-event-picker">
+              <button type="button" aria-expanded={eventMenuOpen} aria-controls="dashboard-event-options" disabled={!events.length} onClick={() => setEventMenuOpen((open) => !open)}>
+                Başka etkinlik
+                <ChevronDown aria-hidden="true" size={17} />
+              </button>
+              {eventMenuOpen && <div id="dashboard-event-options" className="dashboard-event-options" role="group" aria-label="Etkinliklerim">
+                {events.length <= 1 && <p>Başka etkinlik bulunmuyor.</p>}
+                {events.filter((event) => event.id !== selectedEvent?.id).map((event) => <button key={event.id} type="button" onClick={() => {
+                  setSelectedEventId(event.id);
+                  setSelectedEvent(event);
+                  setSummary(emptySummary);
+                  setEventMenuOpen(false);
+                }}>{event.name}</button>)}
+              </div>}
+            </div>
           </div>
           <div className="event-occupancy">
             <div>
               <span>Gönüllü doluluğu</span>
-              <strong>{summary.approved} / 12</strong>
+              <strong>{summary.approved} / {capacity}</strong>
             </div>
             <div className="capacity-large-track">
               <i
                 style={{
-                  width: `${Math.min(100, (summary.approved / 12) * 100)}%`,
+                  width: `${capacity > 0 ? Math.min(100, (summary.approved / capacity) * 100) : 0}%`,
                 }}
               />
             </div>
-            <span>{Math.max(0, 12 - summary.approved)} kişilik yer kaldı</span>
+            <span>{Math.max(0, capacity - summary.approved)} kişilik yer kaldı</span>
           </div>
         </section>
 
@@ -152,10 +187,12 @@ export default function DashboardPage() {
           <ApplicationTable
             onSummaryChange={handleSummary}
             onMessage={handleMessage}
+            onEventData={handleEventData}
+            selectedEventId={selectedEventId}
           />
         </section>
 
-        <BulkAnnouncement />
+        <BulkAnnouncement key={selectedEvent?.id ?? ""} selectedEventId={selectedEvent?.id ?? ""} />
       </div>
 
       {toast && (

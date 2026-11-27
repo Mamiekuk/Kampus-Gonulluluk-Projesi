@@ -1,39 +1,32 @@
 "use client";
 
 import { CheckCircle2, Mail, MessageCircleMore, Radio, Send, Smartphone } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { usePreferences } from "@/components/ui-preferences";
 
 const announcementDefaults = {
   tr: {
-    title: "Hackathon katılımcı bilgilendirmesi",
-    message: "Etkinliğimiz 12 Ağustos saat 10.00'da Mühendislik Fakültesi girişinde başlayacaktır. Lütfen 15 dakika önce hazır olun.",
+    title: "",
+    message: "",
   },
   en: {
-    title: "Hackathon participant information",
-    message: "Our event will begin at 10:00 on August 12 at the Faculty of Engineering entrance. Please be ready 15 minutes early.",
+    title: "",
+    message: "",
   },
 } as const;
 
-export function BulkAnnouncement() {
+export function BulkAnnouncement({ selectedEventId }: { selectedEventId: string }) {
   const { locale } = usePreferences();
-  const [title, setTitle] = useState("Hackathon katılımcı bilgilendirmesi");
-  const [message, setMessage] = useState("Etkinliğimiz 12 Ağustos saat 10.00'da Mühendislik Fakültesi girişinde başlayacaktır. Lütfen 15 dakika önce hazır olun.");
+  const [titleInput, setTitle] = useState<string | null>(null);
+  const [messageInput, setMessage] = useState<string | null>(null);
+  const title = titleInput ?? announcementDefaults[locale].title;
+  const message = messageInput ?? announcementDefaults[locale].message;
   const [whatsappLink, setWhatsappLink] = useState("");
   const [email, setEmail] = useState(true);
   const [sms, setSms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ message: string; emails: string[]; smsProviderRequired: boolean } | null>(null);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setTitle((current) => Object.values(announcementDefaults).some((item) => item.title === current)
-      ? announcementDefaults[locale].title
-      : current);
-    setMessage((current) => Object.values(announcementDefaults).some((item) => item.message === current)
-      ? announcementDefaults[locale].message
-      : current);
-  }, [locale]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -45,6 +38,7 @@ export function BulkAnnouncement() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          eventId: selectedEventId,
           title,
           message,
           whatsappLink,
@@ -96,7 +90,7 @@ export function BulkAnnouncement() {
         </div>
         <div className="bulk-submit-row">
           <p>SMS teslimatı için kurumun SMS sağlayıcısı bağlanmalıdır.</p>
-          <button className="primary-button" type="submit" disabled={busy}><Send aria-hidden="true" size={17} /> {busy ? "Gönderiliyor…" : "Onaylı öğrencilere gönder"}</button>
+          <button className="primary-button" type="submit" disabled={busy || !selectedEventId}><Send aria-hidden="true" size={17} /> {busy ? "Gönderiliyor…" : "Onaylı öğrencilere gönder"}</button>
         </div>
       </form>
       {error && <p className="bulk-error" role="alert">{error}</p>}

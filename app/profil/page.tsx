@@ -1,11 +1,13 @@
 import { LockKeyhole, Sparkles, UserRound } from "lucide-react";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { redirect } from "next/navigation";
+import { requireChatGPTUser } from "@/app/chatgpt-auth";
 import { SiteHeader } from "@/components/site-header";
-import { ApplicationHistory } from "@/components/profile/application-history";
 import { InterestMultiSelect } from "@/components/profile/interest-multi-select";
 import { EventFeedback } from "@/components/profile/event-feedback";
 import { SkillInsights } from "@/components/profile/skill-insights";
 import { AktsCreditReport } from "@/components/profile/akts-credit-report";
+import { SignOutButton } from "@/components/sign-out-button";
+import { loadSocialTranscript } from "@/lib/social-transcript";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +18,13 @@ function getInitials(name: string) {
 }
 
 export default async function ProfilePage() {
-  const user = await getChatGPTUser();
-  const fullName = user?.fullName ?? "Yeni Öğrenci";
+  const user = await requireChatGPTUser("/profil");
+  if (user.isTest && user.testRole !== "OGRENCI") redirect("/dashboard");
+  const fullName = user.fullName ?? user.displayName;
   const firstName = fullName.split(/\s+/)[0] || "öğrenci";
-  const reportStudentName = user?.fullName ?? user?.displayName ?? user?.email ?? "Öğrenci";
+  const reportStudentName = user.fullName ?? user.displayName;
+  const transcript = await loadSocialTranscript(user).catch(() => null);
+  const formatHours = (minutes: number) => (minutes / 60).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
 
   return (
     <main>
@@ -31,22 +36,23 @@ export default async function ProfilePage() {
             <p className="eyebrow">Öğrenci profili</p>
             <h1>Merhaba, {firstName}.</h1>
             <p>
-              Bu yeni profil temiz bir başlangıçla hazırlandı. İlgi alanlarını
-              seçerek kişisel önerilerini oluşturmaya başlayabilirsin.
+              Önceki platform kayıtlarından doğrulanan katılımını ve sosyal
+              transkript hazırlığı için biriken saatlerini buradan takip edebilirsin.
             </p>
+            <SignOutButton />
           </div>
           <dl aria-label="Gönüllülük özeti">
             <div>
-              <dt>Aktif başvuru</dt>
-              <dd>0</dd>
+              <dt>Önceki başvurular</dt>
+              <dd>{transcript?.activeApplications ?? "—"}</dd>
             </div>
             <div>
               <dt>Tamamlanan</dt>
-              <dd>0</dd>
+              <dd>{transcript?.completedEvents ?? "—"}</dd>
             </div>
             <div>
               <dt>Gönüllülük saati</dt>
-              <dd>0</dd>
+              <dd>{transcript ? formatHours(transcript.totalMinutes) : "—"}</dd>
             </div>
           </dl>
         </section>
@@ -108,17 +114,7 @@ export default async function ProfilePage() {
           </article>
         </section>
 
-        <AktsCreditReport studentName={reportStudentName} />
-
-        <section className="applications-section" id="basvurular">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Başvurularım</p>
-              <h2>Gönüllülük yolculuğun</h2>
-            </div>
-          </div>
-          <ApplicationHistory />
-        </section>
+        <AktsCreditReport studentName={reportStudentName} transcript={transcript} />
 
         <section className="profile-growth-grid">
           <EventFeedback />

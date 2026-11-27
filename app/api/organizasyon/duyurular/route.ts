@@ -44,6 +44,16 @@ export async function POST(request: Request) {
     }
     const db = await getDatabase();
     await ensureOrganizerUser(db, user);
+    const eventId = clean(body.eventId, 160)
+      || (user.isTest ? `test-event:test-${user.testRole?.toLowerCase()}` : featuredEventId);
+    const ownedEvent = await db.prepare(
+      `SELECT e.id FROM etkinlikler e
+       JOIN organizator_profilleri oz ON oz.id = e.organizator_id
+       WHERE e.id = ? AND oz.kullanici_id = ? LIMIT 1`,
+    ).bind(eventId, userDatabaseId(user)).first<{ id: string }>();
+    if (!ownedEvent || (user.isTest && !eventId.startsWith(`test-event:test-${user.testRole?.toLowerCase()}`))) {
+      return Response.json({ success: false, message: "Etkinlik bulunamadı." }, { status: 404 });
+    }
     const recipients = await db.prepare(
       `SELECT u.id AS user_id, u.email, u.ad_soyad AS name
        FROM gonullu_basvurulari gb
@@ -54,7 +64,7 @@ export async function POST(request: Request) {
        WHERE gb.etkinlik_id = ? AND gb.durum = 'ONAYLANDI'
          AND oz.kullanici_id = ?
        ORDER BY u.ad_soyad`,
-    ).bind(featuredEventId, userDatabaseId(user)).all<{
+    ).bind(eventId, userDatabaseId(user)).all<{
       user_id: string;
       email: string;
       name: string;
@@ -77,7 +87,7 @@ export async function POST(request: Request) {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       ).bind(
         announcementId,
-        featuredEventId,
+        eventId,
         organizerDatabaseId(user),
         title,
         message,
@@ -94,7 +104,7 @@ export async function POST(request: Request) {
           recipient.user_id,
           title,
           notificationText,
-          whatsappLink || "/profil#basvurular",
+          "/profil",
         ),
       ),
     ]);

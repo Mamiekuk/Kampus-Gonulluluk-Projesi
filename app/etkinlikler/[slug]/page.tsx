@@ -12,30 +12,46 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
-import { VolunteerApplicationModal } from "@/components/volunteer-application-modal";
-import { VolunteerCapacityBar } from "@/components/volunteer-capacity-bar";
 import { etkinlikler } from "@/lib/demo-data";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { getDatabase } from "@/lib/organization-db";
+import { activityIdFromSlug, recordedEventToCard, type RecordedEventRow } from "@/lib/public-events";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+async function findRecordedEvent(slug: string): Promise<RecordedEventRow | null> {
+  const activityId = activityIdFromSlug(slug);
+  if (!activityId) return null;
+  try {
+    const db = await getDatabase();
+    return await db.prepare(`SELECT e.*, (SELECT COUNT(*) FROM gonullu_basvurulari gb
+      WHERE gb.etkinlik_id = e.id AND gb.durum = 'ONAYLANDI') AS approved_count
+      FROM etkinlikler e WHERE e.faaliyet_id = ? AND e.id NOT LIKE 'test-event:%'
+      AND e.id NOT LIKE 'public-event:%' LIMIT 1`)
+      .bind(activityId).first<RecordedEventRow>();
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = etkinlikler.find((item) => item.slug === slug);
-  return { title: event?.ad ?? "Etkinlik" };
+  const example = etkinlikler.find((item) => item.slug === slug);
+  const recorded = example ? null : await findRecordedEvent(slug);
+  return { title: example?.ad ?? recorded?.faaliyet_adi ?? "Etkinlik" };
 }
 
 export default async function EventDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const event = etkinlikler.find((item) => item.slug === slug);
+  const example = etkinlikler.find((item) => item.slug === slug);
+  const recorded = example ? null : await findRecordedEvent(slug);
+  const event = example ?? (recorded ? recordedEventToCard(recorded) : null);
   if (!event) notFound();
-  const user = await getChatGPTUser();
 
   return (
     <main>
       <SiteHeader />
       <div className="detail-shell">
-        <Link className="back-link" href="/#etkinlikler">
+        <Link className="back-link" href="/etkinlikler">
           <ArrowLeft aria-hidden="true" size={17} />
           Etkinliklere dön
         </Link>
@@ -49,7 +65,7 @@ export default async function EventDetailPage({ params }: PageProps) {
                 </span>
               ))}
             </div>
-            <p className="eyebrow">{event.tema}</p>
+            <p className="eyebrow">{example ? `Örnek etkinlik · ${event.tema}` : event.tema}</p>
             <h1>{event.ad}</h1>
             <p className="detail-lead">{event.aciklama}</p>
             <div className="detail-meta-grid">
@@ -65,32 +81,32 @@ export default async function EventDetailPage({ params }: PageProps) {
               </div>
               <div>
                 <MapPin aria-hidden="true" />
-                <span>Konum</span>
-                <strong>{event.konum}</strong>
+                <span>{recorded ? "Düzenleyen birim" : "Konum"}</span>
+                <strong>{recorded?.duzenleyen_birim ?? event.konum}</strong>
               </div>
             </div>
           </div>
 
           <aside className="application-sidebar paper-card">
-            <p className="sidebar-kicker">Gönüllü ekibine katıl</p>
-            <h2>Bu etkinlikte senin için bir yer var.</h2>
-            <VolunteerCapacityBar
-              dolu={event.dolu}
-              kontenjan={event.kontenjan}
-            />
-            <VolunteerApplicationModal
-              eventSlug={event.slug}
-              eventName={event.ad}
-              applicantName={user?.displayName ?? "Öğrenci"}
-              applicantEmail={user?.email ?? "Giriş yapmanız gerekiyor"}
-            />
+            <p className="sidebar-kicker">Etkinlik takvimi</p>
+            <h2>Güncel kayıtları SKS takviminden incele.</h2>
+            <p>Bu eski etkinlik sayfası yalnızca bilgi amaçlı tutulur. Güncel etkinlikler SKS takviminden alınır.</p>
             <p className="privacy-note">
-              Başvurunda yalnızca profil bilgilerin ve motivasyon notun paylaşılır.
+              Öğrenci başvuruları üniversitenin ayrı Topluluk Yönetim Sistemi üzerinden yürütülür.
             </p>
+            <Link className="primary-button" href="/etkinlikler">Güncel takvime git</Link>
           </aside>
         </section>
 
-        <section className="goals-section">
+        {recorded ? <section className="goals-section">
+          <div className="goals-heading">
+            <p className="eyebrow">Etkinlik kaydı</p>
+            <h2>Organizatörün paylaştığı bilgiler</h2>
+            <p>Düzenleyen birim: {recorded.duzenleyen_birim}</p>
+            <p>Faaliyet türü: {recorded.faaliyet_turu}</p>
+            {recorded.cikti_aciklamasi && <p>Hedeflenen çıktı: {recorded.cikti_aciklamasi}</p>}
+          </div>
+        </section> : <section className="goals-section">
           <div className="goals-heading">
             <p className="eyebrow">Proje hedefleri</p>
             <h2>Bir günden daha fazlası.</h2>
@@ -125,7 +141,7 @@ export default async function EventDetailPage({ params }: PageProps) {
               <p>{event.katkı}</p>
             </article>
           </div>
-        </section>
+        </section>}
 
         <section className="detail-callout">
           <div>

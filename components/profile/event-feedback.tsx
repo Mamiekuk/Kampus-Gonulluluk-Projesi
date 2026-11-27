@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, MessageSquareHeart, Star } from "lucide-react";
+import { CheckCircle2, Star } from "lucide-react";
 import { FormEvent, useState } from "react";
 
 function Rating({
@@ -36,7 +36,6 @@ function Rating({
 export function EventFeedback() {
   const [organizationScore, setOrganizationScore] = useState(5);
   const [environmentScore, setEnvironmentScore] = useState(4);
-  const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -55,7 +54,6 @@ export function EventFeedback() {
           eventName: "Kıyı Temizliği Dayanışma Günü",
           organizationScore,
           environmentScore,
-          comment,
         }),
       });
       const result = await response.json() as { success: boolean; message?: string };
@@ -63,7 +61,6 @@ export function EventFeedback() {
         throw new Error(result.message ?? "Değerlendirme kaydedilemedi.");
       }
       setMessage(result.message ?? "Değerlendirmeniz kaydedildi.");
-      setComment("");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Değerlendirme kaydedilemedi.");
     } finally {
@@ -74,11 +71,11 @@ export function EventFeedback() {
   return (
     <section className="feedback-card paper-card" aria-labelledby="feedback-title">
       <div className="feedback-card-heading">
-        <span><MessageSquareHeart aria-hidden="true" /></span>
+        <span><Star aria-hidden="true" /></span>
         <div>
           <p className="eyebrow">Tamamlanan etkinlik</p>
           <h2 id="feedback-title">Deneyimini değerlendir</h2>
-          <p>Kıyı Temizliği Dayanışma Günü · Organizasyon ve ortam geri bildirimi</p>
+          <p>Kıyı Temizliği Dayanışma Günü · Yıldız puanlaması</p>
         </div>
       </div>
       <form onSubmit={submit}>
@@ -86,18 +83,6 @@ export function EventFeedback() {
           <Rating label="Organizasyon" value={organizationScore} onChange={setOrganizationScore} />
           <Rating label="Ortam ve erişilebilirlik" value={environmentScore} onChange={setEnvironmentScore} />
         </div>
-        <label className="feedback-comment">
-          Yorumun
-          <textarea
-            rows={4}
-            value={comment}
-            minLength={10}
-            maxLength={1200}
-            required
-            placeholder="Nelerin iyi gittiğini ve nelerin geliştirilebileceğini paylaş…"
-            onChange={(event) => setComment(event.target.value)}
-          />
-        </label>
         <div className="feedback-submit-row">
           <button className="primary-button" type="submit" disabled={busy}>
             {busy ? "Kaydediliyor…" : "Değerlendirmeyi gönder"}

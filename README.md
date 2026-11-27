@@ -1,62 +1,38 @@
 # Kampüs Gönüllülük
 
-Üniversite öğrencileri ile etkinlik organizatörlerini buluşturan, Türkçe
-gönüllülük ve etkinlik yönetim platformu.
+Recep Tayyip Erdoğan Üniversitesi öğrencileri için kampüs etkinliklerini keşfetme, toplulukları inceleme ve gönüllülük deneyimlerini takip etme platformu.
 
-## Modüller
+## Mevcut işleyiş
 
-- Kişiselleştirilmiş etkinlik keşfi ve etkinlik detayları
-- Erişilebilir gönüllü başvuru modalı ve canlı kontenjan
-- Öğrenci profili, çoklu ilgi alanı seçimi ve başvuru geçmişi
-- Organizatör paneli ve canlı başvuru değerlendirme akışı
-- Okundu/okunmadı durumlu bildirim menüsü
-- Resmî Excel veri yapısıyla uyumlu beş adımlı Etkinlik Oluştur formu
-- Zod ile ortak istemci/sunucu doğrulaması
-- D1 üzerinde ilişkisel kayıtlar, R2 üzerinde dosya yüklemeleri
+- Etkinlik takvimi [RTEÜ SKS etkinlik takviminden](https://sks.erdogan.edu.tr/tr/page/etkinlik-takvimi/6468), kulüp listesi [resmî topluluklar sayfasından](https://sks.erdogan.edu.tr/tr/page/rteu-topluluklar-listesi-ve-iletisim-bilgileri/6088) alınır. İki veri kaynağı da istek geldiğinde kontrol edilir; önbellek en fazla bir saatlikse kullanılır. Kaynak yenilemesi başarısız olursa eski veri `stale` bilgisiyle sunulabilir.
+- Etkinlik ayrıntıları, kampüs haritası, Kampüs+ olanakları ve etkinliklere bağlı fotoğraf albümleri herkese açıktır.
+- Öğrenci profili, bildirimler, ilgi alanları, etkinlik değerlendirmesi, beceri önerileri, sosyal transkript görünümü ve ödül alanı vardır.
+- Giriş site içindeki pencereden yapılır. İşaretli test öğrenci ve süper admin hesapları için ayrı oturum ve kayıt akışı bulunur.
+- Süper admin paneli test kayıtlarını inceleyebilir; test puanlarını düzeltebilir ve uygunsuz test albümü fotoğraflarını kaldırabilir.
+- `/api/mobil/etkinlikler` genel SKS etkinliklerini sayfalı olarak verir.
 
-## Geliştirme
+Bu sitede etkinlik oluşturulmaz veya öğrenci etkinlik başvurusu alınmaz. Topluluk Yönetim Sistemi (TYS) katılım kayıtları için henüz veri bağlantısı bulunmadığından gerçek katılım otomatik olarak gönüllülük puanına çevrilmez. Puan kazanma ve ödül kuponu işlemleri şu anda işaretli test hesaplarıyla sınanır; gerçek ödül kullanımı açık değildir.
+
+## Yerel geliştirme
+
+Node.js 22.13 veya üzeri gerekir.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Şema değişikliğinden sonra:
-
-```bash
-npm run db:generate
-```
-
-Üretim doğrulaması:
+Kod denetimi ve testler:
 
 ```bash
 npm run lint
-npm run build
+npm test
 ```
 
-## Veri ve dosya saklama
+Şema değişikliklerinden sonra `npm run db:generate` çalıştırılır. Yayın doğrulaması için `npm run build` kullanılır.
 
-Yayınlanan Sites sürümü Cloudflare D1 (`DB`) ve R2 (`BUCKET`) bağlarını
-kullanır. `db/schema.ts` üretim şemasıdır; `drizzle/` altındaki SQL dosyaları
-yayın sırasında uygulanır. Dosya baytları R2’de, aranabilir dosya meta verileri
-D1’de saklanır.
+## Veri ve yapılandırma
 
-`prisma/schema.prisma`, aynı alan yapısını bağımsız bir Next.js/Node dağıtımında
-Prisma ve PostgreSQL ile kullanmak isteyen ekipler için uyumluluk şemasıdır.
-Sites çalışma zamanı D1/Drizzle uygulamasını kullanır.
+Yayınlanan Sites sürümü Cloudflare D1 (`DB`) ve R2 (`BUCKET`) bağlarını kullanır. `db/schema.ts` uygulama şemasıdır; `drizzle/` içindeki SQL göçleri yayın sırasında uygulanır. Yüklenen fotoğraflar R2'de, kayıt bilgileri D1'de saklanır. `prisma/schema.prisma`, bağımsız PostgreSQL kurulumu için uyumluluk şemasıdır; Sites çalışma zamanında kullanılmaz.
 
-## API
-
-- `GET /api/etkinlikler`: Sayfalama, arama, filtreleme ve sıralama
-- `POST /api/etkinlikler`: `multipart/form-data` ile etkinlik ve ek dosyalar
-
-POST isteği, JSON form verisini `form` alanında ve dosyaları
-`PROGRAM`, `KATILIMCI_LISTESI`, `AFIS_BROSUR`,
-`ETKINLIK_CIKTISI` anahtarlarında kabul eder. Dosya başına sınır 10 MB’dir.
-
-## Gerçek zamanlı davranış
-
-Bildirim menüsünde dış servis gerektirmeyen 20 saniyelik polling yaklaşımı
-seçilmiştir. Organizatör başvuru işlemleri istemci arayüzünü anında günceller;
-kalıcı API bağlandığında aynı durum akışı D1 kayıtları ve bildirim satırlarıyla
-beslenecek şekilde ayrıştırılmıştır.
+Test giriş değişkenlerinin adları `.env.example` dosyasındadır. Gerçek anahtarlar ve parolalar depoya eklenmemelidir.

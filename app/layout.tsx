@@ -30,20 +30,20 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s · Kampüs Gönüllülük",
     },
     description:
-      "Üniversite öğrencilerini sosyal etki yaratan gönüllülük fırsatlarıyla buluşturan kampüs platformu.",
+      "Gönüllülük etkinliklerini keşfet, başvurunu takip et ve onaylanan katılım kayıtlarını sosyal transkript sürecin için bir arada tut.",
     openGraph: {
       type: "website",
       locale: "tr_TR",
       title: "Kampüs Gönüllülük",
       description:
-        "Kampüste bir iz bırak. İlgi alanına uygun gönüllülük fırsatlarını keşfet.",
+        "Etkinliğe katıl, başvurunu takip et, onaylanan katkını sosyal transkript sürecin için kayda geçir.",
       images: ogImage ? [{ url: ogImage, width: 1536, height: 1024 }] : [],
     },
     twitter: {
       card: "summary_large_image",
       title: "Kampüs Gönüllülük",
       description:
-        "Kampüste bir iz bırak. İlgi alanına uygun gönüllülük fırsatlarını keşfet.",
+        "Etkinliğe katıl, başvurunu takip et, onaylanan katkını sosyal transkript sürecin için kayda geçir.",
       images: ogImage ? [ogImage] : [],
     },
   };

@@ -7,7 +7,7 @@ export function VolunteerCapacityBar({
   dolu: number;
   kontenjan: number;
 }) {
-  const percentage = Math.min(100, Math.round((dolu / kontenjan) * 100));
+  const percentage = kontenjan > 0 ? Math.min(100, Math.round((dolu / kontenjan) * 100)) : 0;
 
   return (
     <div className="volunteer-capacity" aria-label={`${dolu} / ${kontenjan} gönüllü dolu`}>
@@ -29,7 +29,7 @@ export function VolunteerCapacityBar({
       >
         <i style={{ width: `${percentage}%` }} />
       </div>
-      <p>{kontenjan - dolu} kişilik yer kaldı · Son güncelleme şimdi</p>
+      <p>{kontenjan > 0 ? `${Math.max(0, kontenjan - dolu)} kişilik yer kaldı` : "Gönüllü kontenjanı henüz açılmadı"}</p>
     </div>
   );
 }

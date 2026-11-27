@@ -21,7 +21,7 @@ const executionContext = {
   passThroughOnException() {},
 };
 
-test("sends anonymous visitors to the standalone student entry", async () => {
+test("shows the public home page to anonymous visitors", async () => {
   const worker = await loadWorker();
   const response = await worker.fetch(
     new Request("http://localhost/", { headers: { accept: "text/html" } }),
@@ -29,11 +29,42 @@ test("sends anonymous visitors to the standalone student entry", async () => {
     executionContext,
   );
 
-  assert.equal(response.status, 307);
-  assert.equal(new URL(response.headers.get("location")).pathname, "/giris");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Kampüs etkinlik takvimi/);
+  assert.match(html, /Etkinlikleri keşfet/);
+  assert.match(html, /Resmî takvimi takip et/);
+  assert.doesNotMatch(html, /class="profile-avatar" href="\/profil"/);
 });
 
-test("renders the standalone student entry without site navigation", async () => {
+test("redirects anonymous profile visitors to sign-in and back to the profile", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(
+    new Request("http://localhost/profil", { headers: { accept: "text/html" } }),
+    runtimeEnv(),
+    executionContext,
+  );
+
+  assert.equal(response.status, 307);
+  const location = new URL(response.headers.get("location"), "http://localhost");
+  assert.equal(location.pathname, "/signin-with-chatgpt");
+  assert.equal(location.searchParams.get("return_to"), "/profil");
+});
+
+test("keeps archived event details public without an application form", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(
+    new Request("http://localhost/etkinlikler/yapay-zeka-ile-iyilik-hackathonu", { headers: { accept: "text/html" } }),
+    runtimeEnv(),
+    executionContext,
+  );
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Güncel takvime git/);
+  assert.doesNotMatch(html, /Gönüllü Ol/);
+});
+
+test("shows the dedicated test-account sign-in without blocking the public home page", async () => {
   const worker = await loadWorker();
   const response = await worker.fetch(
     new Request("http://localhost/giris", { headers: { accept: "text/html" } }),
@@ -43,12 +74,8 @@ test("renders the standalone student entry without site navigation", async () =>
 
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /Kampüs hesabınla/);
-  assert.match(html, /Öğrenci hesabıyla giriş yap/);
-  assert.match(html, /Üniversite iletişim bilgileri/);
-  assert.match(html, /Kampüste gönüllülüğün güvenilir buluşma noktası/);
-  assert.match(html, /Erişilebilirlik Beyanı/);
-  assert.doesNotMatch(html, /class="site-header"/);
+  assert.match(html, /TEST HESABI GİRİŞİ/);
+  assert.match(html, /Süper admin veya öğrenci test hesabınızla giriş yapın/);
 });
 
 test("renders the home page after student sign-in", async () => {
@@ -90,7 +117,19 @@ test("protects AI operations from anonymous requests", async () => {
   assert.equal(response.status, 401);
 });
 
-test("protects volunteer and organizer application APIs", async () => {
+test("rejects cross-site changes before reaching account data", async () => {
+  const worker = await loadWorker();
+  for (const path of ["/api/degerlendirmeler", "/api/kampus-akisi", "/api/organizasyon/duyurular"]) {
+    const response = await worker.fetch(new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { origin: "https://other.example", "oai-authenticated-user-email": "qa@example.edu" },
+      body: new FormData(),
+    }), runtimeEnv(), executionContext);
+    assert.equal(response.status, 403, path);
+  }
+});
+
+test("closes new student applications and protects organizer records", async () => {
   const worker = await loadWorker();
   const [studentResponse, organizerResponse] = await Promise.all([
     worker.fetch(
@@ -113,7 +152,7 @@ test("protects volunteer and organizer application APIs", async () => {
     ),
   ]);
 
-  assert.equal(studentResponse.status, 401);
+  assert.equal(studentResponse.status, 410);
   assert.equal(organizerResponse.status, 401);
 });
 
@@ -123,7 +162,7 @@ test("protects profile, feedback, feed and announcement writes", async () => {
     new Request("http://localhost/api/profil/ilgi-alanlari", { method: "GET" }),
     new Request("http://localhost/api/profil/beceriler", { method: "GET" }),
     new Request("http://localhost/api/kampus-akisi", { method: "GET" }),
-    new Request("http://localhost/api/hikayeler", { method: "GET" }),
+    new Request("http://localhost/api/hikayeler", { method: "POST" }),
     new Request("http://localhost/api/degerlendirmeler", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -182,22 +221,17 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   assert.match(dashboardHtml, /Onaylı ekibe duyuru gönder/);
 
   const storiesHtml = await storiesResponse.text();
-  assert.match(storiesHtml, /Tamamlanan projeler/);
-  assert.match(storiesHtml, /Instagram Story/);
-  assert.match(storiesHtml, /LinkedIn/);
-  assert.match(storiesHtml, /Kampüs Akışı/);
-  assert.match(storiesHtml, /Hikâye ekle/);
-  assert.match(storiesHtml, /Albümü aç/);
-  assert.match(storiesHtml, /24 saatlik paylaşımları/);
-  assert.doesNotMatch(storiesHtml, /İsimsiz paylaş/);
+  assert.match(storiesHtml, /Fotoğraf albümleri/);
+  assert.match(storiesHtml, /Fotoğraf ekle/);
+  assert.doesNotMatch(storiesHtml, /Kampüs Akışı|24 saatlik paylaşım|Örnek hikâye/);
 
   const rewardsHtml = await rewardsResponse.text();
-  assert.match(rewardsHtml, /Kazanılan rozetler/);
-  assert.match(rewardsHtml, /Instagram Story/);
+  assert.match(rewardsHtml, /Örnek rozetler/);
+  assert.match(rewardsHtml, /kupon akışı yalnızca test hesabıyla denenebilir/);
   assert.match(rewardsHtml, /Kampüs kahvesi/);
   assert.match(rewardsHtml, /RTEÜ kırtasiye seti/);
-  assert.match(rewardsHtml, /RTEÜ tişört ve şapka seti/);
-  assert.match(rewardsHtml, /Çaykur Rizespor forması/);
+  assert.match(rewardsHtml, /1 saat padel kullanımı/);
+  assert.match(rewardsHtml, /1 aylık spor salonu kullanımı/);
   assert.match(rewardsHtml, /750(?:<!-- -->)? puan/);
   assert.match(rewardsHtml, /1500(?:<!-- -->)? puan/);
   assert.match(rewardsHtml, /3500(?:<!-- -->)? puan/);
@@ -207,8 +241,8 @@ test("renders mobile organizer management and social sharing surfaces", async ()
   const campusPlusHtml = await campusPlusResponse.text();
   assert.match(campusPlusHtml, /Kampüste yap, keşfet, yararlan/);
   assert.match(campusPlusHtml, /Bugün ne yapmak istersin/);
-  assert.match(campusPlusHtml, /Kampüs\+ avantajları/);
-  assert.match(campusPlusHtml, /Kazanılan rozetler/);
+  assert.match(campusPlusHtml, /Etkinlik albümlerine göz at/);
+  assert.doesNotMatch(campusPlusHtml, /Kampüs\+ avantajları|Örnek rozetler|Emeğini akademik kazanıma çevir/);
 });
 
 test("renders proximity, feedback, skills and goodness assistant surfaces", async () => {
@@ -217,19 +251,22 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
     accept: "text/html",
     "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
   };
-  const [home, map, profile, eventDetail, academic] = await Promise.all([
+  const [home, campusPlus, map, profile, eventDetail, academic] = await Promise.all([
     worker.fetch(new Request("http://localhost/", { headers }), runtimeEnv(), executionContext),
+    worker.fetch(new Request("http://localhost/kampus-plus", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/harita", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/profil", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/etkinlikler/yapay-zeka-ile-iyilik-hackathonu", { headers }), runtimeEnv(), executionContext),
     worker.fetch(new Request("http://localhost/akademik", { headers }), runtimeEnv(), executionContext),
   ]);
   assert.equal(home.status, 200);
+  assert.equal(campusPlus.status, 200);
   assert.equal(map.status, 200);
   assert.equal(profile.status, 200);
   assert.equal(eventDetail.status, 200);
   assert.equal(academic.status, 200);
-  assert.match(await home.text(), /Kişiselleştirilmiş İyilik Asistanı/);
+  assert.doesNotMatch(await home.text(), /Kişiselleştirilmiş İyilik Asistanı/);
+  assert.match(await campusPlus.text(), /Kişiselleştirilmiş İyilik Asistanı/);
   const mapHtml = await map.text();
   assert.match(mapHtml, /İnteraktif gönüllülük haritası/);
   assert.match(mapHtml, /Yakınımdaki fırsatlar/);
@@ -238,10 +275,11 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
   assert.match(mapHtml, /Grup oluştur/);
   const profileHtml = await profile.text();
   assert.match(profileHtml, /Deneyimini değerlendir/);
-  assert.match(profileHtml, /AI beceri çıkarımı/);
+  assert.match(profileHtml, /Beceri önerileri/);
   assert.doesNotMatch(profileHtml, /Anonim gönder/);
   assert.match(profileHtml, /PDF raporu indir/);
-  assert.match(profileHtml, /ogrenci@universite\.edu\.tr(?:<!-- -->)? için onaylanan 32 saat/);
+  assert.match(profileHtml, /Katılım kayıtları şu anda yüklenemiyor/);
+  assert.doesNotMatch(profileHtml, /32 saat|2 AKTS/);
   assert.doesNotMatch(profileHtml, /Elif Yılmaz/);
   const detailHtml = await eventDetail.text();
   assert.match(detailHtml, /Sağlık, Kültür ve Spor Daire Başkanlığı/);
@@ -249,51 +287,31 @@ test("renders proximity, feedback, skills and goodness assistant surfaces", asyn
   assert.doesNotMatch(await academic.text(), /PDF raporu indir/);
 });
 
-test("routes event drafts through the configured Qwen model", async () => {
+test("rejects the retired event draft tool for authenticated users", async () => {
   const worker = await loadWorker();
-  const originalFetch = globalThis.fetch;
-  let upstreamUrl = "";
-  let upstreamBody;
-  globalThis.fetch = async (input, init) => {
-    upstreamUrl = typeof input === "string" ? input : input.url;
-    upstreamBody = JSON.parse(init.body);
-    return Response.json({
-      choices: [{
-        message: {
-          content: JSON.stringify({
-            title: "Yeşil Kampüs Dayanışma Günü",
-            organizer: "Öğrenci Toplulukları Koordinatörlüğü",
-            capacity: 24,
-            description: "Kampüste ekip tabanlı çevre görevleri ve ölçülebilir atık azaltma çalışması.",
-            tags: ["Çevre", "Dayanışma"],
-          }),
-        },
-      }],
-    });
-  };
-
-  try {
-    const response = await worker.fetch(
-      new Request("http://localhost/api/yapay-zeka", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "oai-authenticated-user-email": "ogrenci@universite.edu.tr",
-        },
-        body: JSON.stringify({ task: "event_draft", input: { keywords: "çevre, kampüs" } }),
-      }),
-      runtimeEnv(),
-      executionContext,
-    );
-    const result = await response.json();
-
-    assert.equal(response.status, 200);
-    assert.equal(upstreamUrl, "https://yz.gamehost.dev/v1/chat/completions");
-    assert.equal(upstreamBody.model, "qwen/qwen3.5-9b");
-    assert.equal(upstreamBody.reasoning_effort, "none");
-    assert.equal(result.success, true);
-    assert.equal(result.data.title, "Yeşil Kampüs Dayanışma Günü");
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  const response = await worker.fetch(
+    new Request("http://localhost/api/yapay-zeka", {
+      method: "POST",
+      headers: { "content-type": "application/json", "oai-authenticated-user-email": "ogrenci@universite.edu.tr" },
+      body: JSON.stringify({ task: "event_draft", input: { keywords: "çevre, kampüs" } }),
+    }),
+    runtimeEnv(),
+    executionContext,
+  );
+  assert.equal(response.status, 400);
+});
+test("public mobile events allow anonymous reads without exposing account cookies", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(new Request("http://localhost/api/mobil/etkinlikler"), runtimeEnv(), executionContext);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("access-control-allow-credentials"), null);
+  assert.equal(response.headers.get("set-cookie"), null);
+  assert.equal((await response.json()).success, false);
+});
+test("mobile event preflight advertises read-only methods", async () => {
+  const worker = await loadWorker();
+  const response = await worker.fetch(new Request("http://localhost/api/mobil/etkinlikler", { method: "OPTIONS" }), runtimeEnv(), executionContext);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
 });

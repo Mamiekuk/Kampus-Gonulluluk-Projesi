@@ -2,118 +2,103 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { Clock3, Images, LoaderCircle, Play, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, LoaderCircle, Upload, X } from "lucide-react";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
-import { stories as sampleStories } from "@/lib/platform-data";
-import { storyEventOptions } from "@/lib/story-content";
+import { SiteLoginModal } from "@/components/site-login-modal";
+import { useSksEvents } from "@/lib/use-sks-events";
 
-type LiveStory = {
+type AlbumPhoto = {
   id: string;
-  eventName: string;
-  author: string;
-  caption: string;
   mediaUrl: string;
-  expiresAt: string;
+  caption: string;
+  author: string;
   createdAt: string;
-  remainingLabel?: string;
+  canDelete?: boolean;
 };
-
-function remainingTime(expiresAt: string, now: number) {
-  const minutes = Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / 60_000));
-  if (minutes >= 60) return `${Math.ceil(minutes / 60)} sa.`;
-  return `${minutes} dk.`;
-}
+type Album = { id: string; name: string; photos: AlbumPhoto[] };
 
 export function CampusStories() {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [liveStories, setLiveStories] = useState<LiveStory[]>([]);
-  const [selectedStory, setSelectedStory] = useState<LiveStory | null>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [eventId, setEventId] = useState(storyEventOptions[0].id as string);
-  const [caption, setCaption] = useState("");
+  const { events, loading: eventsLoading, error: eventsError } = useSksEvents();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [loginOpen, setLoginOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [eventId, setEventId] = useState("");
+  const [caption, setCaption] = useState("");
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const selectedAlbum = albums.find((album) => album.id === selectedAlbumId);
+  const selectedPhoto = selectedAlbum?.photos[photoIndex];
 
-  async function loadStories() {
+  async function loadAlbums() {
     try {
       const response = await fetch("/api/hikayeler", { cache: "no-store" });
-      const result = await response.json() as {
-        success: boolean;
-        data?: { stories?: LiveStory[] };
-        message?: string;
-      };
-      if (!response.ok || !result.success) throw new Error(result.message);
-      const currentTime = Date.now();
-      setLiveStories((result.data?.stories ?? [])
-        .filter((story) => new Date(story.expiresAt).getTime() > currentTime)
-        .map((story) => ({ ...story, remainingLabel: remainingTime(story.expiresAt, currentTime) })));
-    } catch {
-      setMessage("Yeni hikâyeler şu anda yüklenemedi; örnek hikâyeleri görüntüleyebilirsin.");
+      const result = await response.json() as { success: boolean; data?: { albums: Album[] }; message?: string };
+      if (!response.ok || !result.success) throw new Error(result.message || "Albümler yüklenemedi.");
+      setAlbums(result.data?.albums ?? []);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Albümler yüklenemedi.");
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    const initialLoad = window.setTimeout(() => void loadStories(), 0);
-    const timer = window.setInterval(() => {
-      const currentTime = Date.now();
-      setLiveStories((current) => current
-        .filter((story) => new Date(story.expiresAt).getTime() > currentTime)
-        .map((story) => ({ ...story, remainingLabel: remainingTime(story.expiresAt, currentTime) })));
-      setSelectedStory((current) => current
-        ? { ...current, remainingLabel: remainingTime(current.expiresAt, currentTime) }
-        : null);
-    }, 30_000);
-    return () => {
-      window.clearTimeout(initialLoad);
-      window.clearInterval(timer);
-    };
+    const timer = window.setTimeout(() => void loadAlbums(), 0);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   useEffect(() => {
-    function closeWithEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setUploadOpen(false);
-        setSelectedStory(null);
-      }
+    function onEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") { setUploadOpen(false); setSelectedAlbumId(null); }
     }
-    window.addEventListener("keydown", closeWithEscape);
-    return () => window.removeEventListener("keydown", closeWithEscape);
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
   }, []);
 
-  useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
-
-  function chooseFile() {
-    inputRef.current?.click();
+  async function chooseFile() {
+    if (!events.length) { setMessage(eventsError || "SKS etkinlikleri henüz yüklenmedi."); return; }
+    try {
+      const response = await fetch("/api/oturum", { cache: "no-store" });
+      const account = await response.json() as { authenticated?: boolean; isTest?: boolean };
+      if (!account.authenticated) { setLoginOpen(true); return; }
+      if (account.isTest) { setMessage("Test hesabıyla herkese açık albüme fotoğraf eklenemez."); return; }
+      if (!eventId) setEventId(events[0].id);
+      fileInput.current?.click();
+    } catch {
+      setMessage("Oturum kontrol edilemedi. Lütfen yeniden deneyin.");
+    }
   }
 
   function onFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const nextFile = event.target.files?.[0] ?? null;
+    const next = event.target.files?.[0];
     event.target.value = "";
-    if (!nextFile) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(nextFile.type) || nextFile.size > 5 * 1024 * 1024) {
-      setMessage("Görsel JPG, PNG veya WebP ve en fazla 5 MB olmalıdır.");
+    if (!next) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(next.type) || next.size > 5 * 1024 * 1024) {
+      setMessage("Fotoğraf JPG, PNG veya WebP ve en fazla 5 MB olmalıdır.");
       return;
     }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(nextFile);
-    setPreviewUrl(URL.createObjectURL(nextFile));
-    setMessage("");
+    setFile(next);
+    setPreviewUrl(URL.createObjectURL(next));
     setUploadOpen(true);
+    setMessage("");
   }
 
   function resetUpload() {
     setUploadOpen(false);
     setFile(null);
     setCaption("");
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
   }
 
-  async function submitStory(event: FormEvent<HTMLFormElement>) {
+  async function submitPhoto(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file) return;
     setUploading(true);
@@ -121,143 +106,82 @@ export function CampusStories() {
     try {
       const form = new FormData();
       form.set("photo", file);
-      form.set("eventId", eventId);
+      form.set("eventId", eventId || events[0]?.id || "");
       form.set("caption", caption);
       const response = await fetch("/api/hikayeler", { method: "POST", body: form });
       const result = await response.json() as { success: boolean; message?: string };
-      if (!response.ok || !result.success) throw new Error(result.message);
+      if (!response.ok || !result.success) throw new Error(result.message || "Fotoğraf yüklenemedi.");
       resetUpload();
-      setMessage(result.message ?? "Hikâyen 24 saat boyunca yayında olacak.");
-      await loadStories();
+      setMessage(result.message || "Fotoğraf albüme eklendi.");
+      await loadAlbums();
     } catch (error) {
-      setMessage(error instanceof Error && error.message
-        ? error.message
-        : "Hikâye yüklenemedi. Lütfen tekrar deneyin.");
+      setMessage(error instanceof Error ? error.message : "Fotoğraf yüklenemedi.");
     } finally {
       setUploading(false);
     }
   }
 
-  return (
-    <>
-      <section className="stories-hero">
-        <div>
-          <p className="eyebrow">
-            <Images aria-hidden="true" size={16} /> Kampüs hikâyeleri
-          </p>
-          <h1>İyiliğin en canlı hâli.</h1>
-          <p>
-            Etkinlik gününden 24 saatlik paylaşımları izle; tamamlanan
-            etkinliklerin albümlerini keşfet ve projeni sosyal ağlarında paylaş.
-          </p>
-        </div>
-        <div className="story-upload-action">
-          <input
-            ref={inputRef}
-            className="visually-hidden"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={onFileChange}
-            tabIndex={-1}
-          />
-          <button className="primary-button" type="button" onClick={chooseFile}>
-            <Upload aria-hidden="true" size={17} /> Hikâye ekle
+  async function deletePhoto() {
+    if (!selectedPhoto?.canDelete) return;
+    const response = await fetch(`/api/hikayeler?media=${encodeURIComponent(selectedPhoto.id)}`, { method: "DELETE" });
+    if (!response.ok) { setMessage("Fotoğraf kaldırılamadı. Lütfen yeniden deneyin."); return; }
+    setSelectedAlbumId(null);
+    setMessage("Fotoğraf albümden kaldırıldı.");
+    await loadAlbums();
+  }
+
+  return <>
+    <section className="stories-hero">
+      <div>
+        <p className="eyebrow"><Images aria-hidden="true" size={16} /> Kampüs hikâyeleri</p>
+        <h1>Kampüsten kalan kareler.</h1>
+        <p>SKS etkinliklerinde çekilen fotoğrafları etkinlik albümlerinde keşfet. Eklenen fotoğraflar 24 saat sonra kaybolmaz.</p>
+      </div>
+      <div className="story-upload-action">
+        <input ref={fileInput} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} tabIndex={-1} />
+        <button className="primary-button" type="button" onClick={() => void chooseFile()} disabled={eventsLoading || !events.length}><Upload aria-hidden="true" size={17} /> Fotoğraf ekle</button>
+        {message && <span role="status">{message}</span>}
+      </div>
+    </section>
+
+    <section className="album-section" aria-labelledby="album-list-title">
+      <div className="section-heading"><div><p className="eyebrow">Etkinlik arşivi</p><h2 id="album-list-title">Fotoğraf albümleri</h2></div><p className="album-note">Fotoğraflar SKS etkinliklerine göre bir araya gelir. Paylaşım, etkinliğe katılımın doğrulandığı anlamına gelmez.</p></div>
+      {loading && <p role="status">Albümler yükleniyor…</p>}
+      {!loading && !albums.length && <p className="album-empty paper-card">Henüz fotoğraf eklenmedi. İlk kareyi paylaşarak bir etkinlik albümü başlatabilirsin.</p>}
+      <div className="album-grid">
+        {albums.map((album) => <article className="album-card paper-card" key={album.id}>
+          <button className="album-cover" type="button" onClick={() => { setSelectedAlbumId(album.id); setPhotoIndex(0); }} aria-label={`${album.name} albümünü aç`}>
+            <img src={album.photos[0].mediaUrl} alt={`${album.name} albümünün kapak fotoğrafı`} />
+            <span>{album.photos.length} fotoğraf</span>
           </button>
-          {message && <span role="status">{message}</span>}
-        </div>
-      </section>
+          <div><p>SKS etkinlik albümü</p><h3>{album.name}</h3><button className="secondary-button" type="button" onClick={() => { setSelectedAlbumId(album.id); setPhotoIndex(0); }}>Albümü aç</button></div>
+        </article>)}
+      </div>
+    </section>
 
-      <section className="story-row" aria-label="Aktif hikâyeler">
-        {liveStories.map((story) => (
-          <article className="story-card story-live" key={story.id}>
-            {/* Kullanıcı yüklemeleri kimlik doğrulamalı API üzerinden sunulur. */}
-            <img src={story.mediaUrl} alt={`${story.eventName} hikâyesi`} />
-            <div className="story-progress"><i /></div>
-            <button
-              className="story-play"
-              type="button"
-              aria-label={`${story.eventName} hikâyesini aç`}
-              onClick={() => setSelectedStory(story)}
-            >
-              <Play aria-hidden="true" />
-            </button>
-            <div className="story-card-copy">
-              <small>{story.author}</small>
-              <h2>{story.eventName}</h2>
-              <p>{story.caption}</p>
-              <span><Clock3 aria-hidden="true" size={14} /> {story.remainingLabel ?? "24 sa."} sonra kalkar</span>
-            </div>
-          </article>
-        ))}
-        {sampleStories.map((story, index) => (
-          <article className={`story-card story-${index + 1}`} key={story.ad}>
-            <div className="story-progress"><i /></div>
-            <span className="story-play"><Play aria-hidden="true" /></span>
-            <div>
-              <small>{story.kulup}</small>
-              <h2>{story.ad}</h2>
-              <p>{story.vurgu}</p>
-              <span><Clock3 aria-hidden="true" size={14} /> {story.sure} sonra kalkar</span>
-            </div>
-          </article>
-        ))}
-      </section>
+    {uploadOpen && <div className="modal-backdrop story-modal-backdrop" role="presentation"><section className="story-upload-modal" role="dialog" aria-modal="true" aria-labelledby="album-upload-title">
+      <button className="modal-close" type="button" aria-label="Pencereyi kapat" onClick={resetUpload}><X aria-hidden="true" /></button>
+      <p className="eyebrow">Etkinlik albümü</p><h2 id="album-upload-title">Fotoğrafını ekle</h2>
+      <p className="story-modal-intro">Fotoğraf ve adının kısaltılmış biçimi herkese açık albümde kalıcı olarak görünür. Yüklediğin fotoğrafı daha sonra kaldırabilirsin.</p>
+      {previewUrl && <img className="story-upload-preview" src={previewUrl} alt="Yüklenecek fotoğrafın önizlemesi" />}
+      <form onSubmit={(event) => void submitPhoto(event)}>
+        <label>SKS etkinliği<select value={eventId || events[0]?.id || ""} onChange={(event) => setEventId(event.target.value)}>{events.map((item) => <option value={item.id} key={item.id}>{item.title} · {item.day}</option>)}</select></label>
+        <label>Kısa açıklama <span>{caption.length}/180</span><textarea value={caption} maxLength={180} rows={3} placeholder="Bu karede neler oldu?" onChange={(event) => setCaption(event.target.value)} /></label>
+        <div className="story-upload-buttons"><button className="secondary-button" type="button" onClick={() => void chooseFile()}>Fotoğrafı değiştir</button><button className="primary-button" type="submit" disabled={uploading}>{uploading ? <LoaderCircle className="spin-icon" aria-hidden="true" size={17} /> : <Upload aria-hidden="true" size={17} />}{uploading ? "Yükleniyor…" : "Albüme ekle"}</button></div>
+      </form>
+    </section></div>}
 
-      {uploadOpen && (
-        <div className="modal-backdrop story-modal-backdrop" role="presentation">
-          <section className="story-upload-modal" role="dialog" aria-modal="true" aria-labelledby="story-upload-title">
-            <button className="modal-close" type="button" aria-label="Hikâye ekleme penceresini kapat" onClick={resetUpload}>
-              <X aria-hidden="true" />
-            </button>
-            <p className="eyebrow">24 saatlik paylaşım</p>
-            <h2 id="story-upload-title">Hikâyeni hazırla</h2>
-            <p className="story-modal-intro">Seçtiğin görsel 24 saat boyunca Kampüs Hikâyeleri’nde görünür, süre dolduğunda otomatik kaldırılır.</p>
-            {previewUrl && <img className="story-upload-preview" src={previewUrl} alt="Yüklenecek hikâye görselinin önizlemesi" />}
-            <form onSubmit={(event) => void submitStory(event)}>
-              <label>
-                Etkinlik
-                <select value={eventId} onChange={(event) => setEventId(event.target.value)}>
-                  {storyEventOptions.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
-                </select>
-              </label>
-              <label>
-                Kısa açıklama <span>{caption.length}/180</span>
-                <textarea
-                  value={caption}
-                  maxLength={180}
-                  rows={3}
-                  placeholder="Bu anda neler oldu?"
-                  onChange={(event) => setCaption(event.target.value)}
-                />
-              </label>
-              <div className="story-upload-buttons">
-                <button className="secondary-button" type="button" onClick={chooseFile}>Görseli değiştir</button>
-                <button className="primary-button" type="submit" disabled={uploading}>
-                  {uploading ? <LoaderCircle className="spin-icon" aria-hidden="true" size={17} /> : <Upload aria-hidden="true" size={17} />}
-                  {uploading ? "Yükleniyor…" : "Hikâyeyi yayınla"}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {selectedStory && (
-        <div className="modal-backdrop story-viewer-backdrop" role="presentation">
-          <section className="story-viewer" role="dialog" aria-modal="true" aria-labelledby="story-viewer-title">
-            <button className="story-viewer-close" type="button" aria-label="Hikâyeyi kapat" onClick={() => setSelectedStory(null)}>
-              <X aria-hidden="true" />
-            </button>
-            <img src={selectedStory.mediaUrl} alt={`${selectedStory.eventName} hikâyesi`} />
-            <div className="story-viewer-copy">
-              <small>{selectedStory.author}</small>
-              <h2 id="story-viewer-title">{selectedStory.eventName}</h2>
-              <p>{selectedStory.caption}</p>
-              <span><Clock3 aria-hidden="true" size={14} /> {selectedStory.remainingLabel ?? "24 sa."} sonra kalkar</span>
-            </div>
-          </section>
-        </div>
-      )}
-    </>
-  );
+    {selectedAlbum && selectedPhoto && <div className="modal-backdrop album-modal-backdrop" role="presentation"><section className="album-viewer" role="dialog" aria-modal="true" aria-labelledby="album-viewer-title">
+      <button className="album-viewer-close" type="button" aria-label="Albümü kapat" onClick={() => setSelectedAlbumId(null)}><X aria-hidden="true" /></button>
+      <header><p className="eyebrow">Etkinlik albümü</p><h2 id="album-viewer-title">{selectedAlbum.name}</h2></header>
+      <div className="album-photo-stage">
+        <button type="button" aria-label="Önceki fotoğraf" disabled={selectedAlbum.photos.length < 2} onClick={() => setPhotoIndex((index) => (index - 1 + selectedAlbum.photos.length) % selectedAlbum.photos.length)}><ChevronLeft aria-hidden="true" /></button>
+        <img src={selectedPhoto.mediaUrl} alt={selectedPhoto.caption} />
+        <button type="button" aria-label="Sonraki fotoğraf" disabled={selectedAlbum.photos.length < 2} onClick={() => setPhotoIndex((index) => (index + 1) % selectedAlbum.photos.length)}><ChevronRight aria-hidden="true" /></button>
+      </div>
+      <p className="album-photo-caption">{selectedPhoto.caption} · {selectedPhoto.author}</p>
+      <div className="album-photo-footer"><span>{photoIndex + 1} / {selectedAlbum.photos.length}</span>{selectedPhoto.canDelete && <button className="secondary-button" type="button" onClick={() => void deletePhoto()}>Fotoğrafımı kaldır</button>}</div>
+    </section></div>}
+    <SiteLoginModal open={loginOpen} onClose={() => setLoginOpen(false)} returnTo="/hikayeler" />
+  </>;
 }

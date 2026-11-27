@@ -5,6 +5,7 @@ import {
   getDatabase,
   studentDatabaseId,
 } from "@/lib/organization-db";
+import { hasInappropriateLanguage, INAPPROPRIATE_LANGUAGE_MESSAGE } from "@/lib/text-moderation";
 
 function clean(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -28,22 +29,28 @@ export async function POST(request: Request) {
     if (
       !eventSlug ||
       !eventName ||
-      comment.length < 10 ||
+      comment.length > 0 ||
       organizationScore < 1 ||
       organizationScore > 5 ||
       environmentScore < 1 ||
       environmentScore > 5
     ) {
       return Response.json(
-        { success: false, message: "Puanları ve en az 10 karakterlik yorumunuzu tamamlayın." },
+        { success: false, message: "Yalnızca yıldız puanı gönderin; yorum alanı kullanılmıyor." },
         { status: 400 },
+      );
+    }
+    if (hasInappropriateLanguage(eventName)) {
+      return Response.json(
+        { success: false, message: INAPPROPRIATE_LANGUAGE_MESSAGE },
+        { status: 422 },
       );
     }
     const db = await getDatabase();
     await ensureAuthenticatedUser(db, user);
-    const eventId = `public-event:${eventSlug}`;
+    const eventId = user.isTest ? `test-event:student:${eventSlug}` : `public-event:${eventSlug}`;
     await db.batch([
-      eventInsertStatement(db, { id: eventId, slug: eventSlug, name: eventName }),
+      eventInsertStatement(db, { id: eventId, slug: eventSlug, name: user.isTest ? `TEST · ${eventName}` : eventName }),
       db.prepare(
         `INSERT INTO etkinlik_degerlendirmeleri (
           id, ogrenci_id, etkinlik_id, organizasyon_puani, ortam_puani, yorum, anonim
@@ -60,13 +67,13 @@ export async function POST(request: Request) {
         eventId,
         organizationScore,
         environmentScore,
-        comment,
+        "",
         0,
       ),
     ]);
     return Response.json({
       success: true,
-      message: "Değerlendirmeniz adınızla kaydedildi.",
+      message: "Yıldız puanlarınız kaydedildi.",
     });
   } catch {
     return Response.json(

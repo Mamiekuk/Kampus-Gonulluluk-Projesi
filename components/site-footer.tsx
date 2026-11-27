@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import {
   ExternalLink,
   Mail,
@@ -42,6 +45,8 @@ const socialLinks = [
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname === "/giris") return null;
   return (
     <footer className="institutional-footer">
       <div className="institutional-footer-inner">

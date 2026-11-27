@@ -8,6 +8,12 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+export const testLoginAttempts = sqliteTable("test_login_attempts", {
+  id: text("id").primaryKey(),
+  attempts: integer("attempts").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+});
+
 export const kullanicilar = sqliteTable(
   "kullanicilar",
   {
@@ -15,7 +21,7 @@ export const kullanicilar = sqliteTable(
     email: text("email").notNull(),
     adSoyad: text("ad_soyad").notNull(),
     rol: text("rol", {
-      enum: ["OGRENCI", "ORGANIZATOR", "AKADEMIK_ONAYCI", "ADMIN"],
+      enum: ["OGRENCI", "ORGANIZATOR", "AKADEMIK_ONAYCI", "SUPER_ADMIN"],
     })
       .notNull()
       .default("OGRENCI"),
@@ -74,6 +80,7 @@ export const etkinlikler = sqliteTable(
     id: text("id").primaryKey(),
     faaliyetId: text("faaliyet_id").notNull(),
     faaliyetAdi: text("faaliyet_adi").notNull(),
+    zorluk: text("zorluk", { enum: ["easy", "medium", "hard"] }).notNull().default("medium"),
     ulusalUluslararasi: text("ulusal_uluslararasi", {
       enum: ["Ulusal", "Uluslararası"],
     }).notNull(),

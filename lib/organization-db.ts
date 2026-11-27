@@ -1,4 +1,5 @@
 import type { ChatGPTUser } from "@/app/chatgpt-auth";
+import { eventDifficulty } from "@/lib/points";
 
 export type DatabaseBinding = import("@cloudflare/workers-types").D1Database;
 
@@ -43,20 +44,31 @@ export async function ensureAuthenticatedUser(
   ]);
 }
 
+export async function hasOrganizerAccess(user: ChatGPTUser) {
+  if (user.isTest) return user.testRole === "SUPER_ADMIN";
+  const { env } = await import("cloudflare:workers");
+  const allowedEmails = String(env.ORGANIZER_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLocaleLowerCase("en-US"))
+    .filter(Boolean);
+  return allowedEmails.includes(user.email.toLocaleLowerCase("en-US"));
+}
+
 export async function ensureOrganizerUser(
   db: DatabaseBinding,
   user: ChatGPTUser,
 ) {
+  if (!(await hasOrganizerAccess(user))) throw new Error("Organizatör yetkisi bulunmuyor.");
   await db.batch([
     db.prepare(
       `INSERT INTO kullanicilar (id, email, ad_soyad, rol)
-       VALUES (?, ?, ?, 'ORGANIZATOR')
+       VALUES (?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          email = excluded.email,
          ad_soyad = excluded.ad_soyad,
-         rol = 'ORGANIZATOR',
+         rol = excluded.rol,
          updated_at = CURRENT_TIMESTAMP`,
-    ).bind(userDatabaseId(user), user.email, user.displayName),
+    ).bind(userDatabaseId(user), user.email, user.displayName, user.isTest ? user.testRole : "ORGANIZATOR"),
     db.prepare(
       `INSERT INTO organizator_profilleri (id, kullanici_id, birim, unvan)
        VALUES (?, ?, 'Kampüs Gönüllülük Topluluğu', 'Etkinlik yöneticisi')
@@ -67,7 +79,7 @@ export async function ensureOrganizerUser(
 
 export function eventInsertStatement(
   db: DatabaseBinding,
-  event: { id: string; slug: string; name: string },
+  event: { id: string; slug: string; name: string; startsAt?: string; capacity?: number; detailsUrl?: string },
 ) {
   return db.prepare(
     `INSERT INTO etkinlikler (
@@ -76,16 +88,19 @@ export function eventInsertStatement(
       yurt_disi_katilimci_sayisi, duzenleyen_birim, faaliyet_yurutucusu,
       kariyer_merkezi_faaliyeti, bagimlilikla_mucadele_faaliyeti,
       dezavantajli_gruplara_yonelik, sektor_is_birligi, yarisma_turu,
-      katilim_turu, web_sayfasi_linki, cikti_aciklamasi, gonullu_kontenjani
+      katilim_turu, web_sayfasi_linki, cikti_aciklamasi, gonullu_kontenjani, zorluk
     ) VALUES (?, ?, ?, 'Ulusal', 'Sosyal Sorumluluk', 'Toplumsal Fayda',
-      '2026-08-12T10:00:00.000Z', 1, 0, 'Öğrenci Toplulukları Koordinatörlüğü',
+      ?, 1, 0, 'Öğrenci Toplulukları Koordinatörlüğü',
       'Öğrenci Topluluğu', 0, 0, 0, 0, 'Yarışma İçermiyor', 'Yüz Yüze', ?,
-      'Ölçülebilir toplumsal etki ve gönüllü katılımı.', 30)
-    ON CONFLICT(id) DO UPDATE SET faaliyet_adi = excluded.faaliyet_adi`,
+      'Ölçülebilir toplumsal etki ve gönüllü katılımı.', ?, ?)
+    ON CONFLICT(id) DO UPDATE SET faaliyet_adi = excluded.faaliyet_adi, zorluk = excluded.zorluk`,
   ).bind(
     event.id,
     `WEB-${event.slug}`,
     event.name,
-    `/etkinlikler/${event.slug}`,
+    event.startsAt ?? "2026-08-12T10:00:00.000Z",
+    event.detailsUrl ?? `/etkinlikler/${event.slug}`,
+    event.capacity ?? 30,
+    eventDifficulty[event.slug] || "medium",
   );
 }

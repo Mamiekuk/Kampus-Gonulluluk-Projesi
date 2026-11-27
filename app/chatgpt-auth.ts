@@ -6,6 +6,8 @@ export type ChatGPTUser = {
   displayName: string;
   email: string;
   fullName: string | null;
+  isTest?: boolean;
+  testRole?: "SUPER_ADMIN" | "OGRENCI";
 };
 
 const USER_ID_HEADER = "oai-authenticated-user-id";
@@ -31,6 +33,10 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
       : null;
 
   return {
+    isTest: requestHeaders.get("x-kampus-test-account") === "true",
+    testRole: requestHeaders.get("x-kampus-test-account") === "true"
+      ? (requestHeaders.get("x-kampus-test-role") as ChatGPTUser["testRole"])
+      : undefined,
     id: requestHeaders.get(USER_ID_HEADER) ?? `email:${email.toLocaleLowerCase("en-US")}`,
     displayName: fullName ?? email,
     email,

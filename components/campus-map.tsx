@@ -62,7 +62,7 @@ function isRideGroup(value: unknown): value is RideGroup {
 }
 
 export function CampusMap() {
-  const [selected, setSelected] = useState(campusLocations[0]);
+  const [selected, setSelected] = useState<(typeof campusLocations)[number]>(campusLocations[0]);
   const [joined, setJoined] = useState<string[]>([]);
   const [createdGroups, setCreatedGroups] = useState<RideGroup[]>([]);
   const [rideModalOpen, setRideModalOpen] = useState(false);

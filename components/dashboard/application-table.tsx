@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, Clock3, RefreshCw, Save, UserCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export type ApplicationStatus =
   | "DEGERLENDIRMEDE"
@@ -27,6 +27,14 @@ export type ApplicationSummary = {
   waiting: number;
   waitlist: number;
   hoursApproved: number;
+};
+
+export type ManagedEvent = {
+  id: string;
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
 };
 
 const labels: Record<ApplicationStatus, string> = {
@@ -78,15 +86,19 @@ function formatDate(value: string) {
 type ApiResult = {
   success: boolean;
   message?: string;
-  data?: { applications: Applicant[] };
+  data?: { applications: Applicant[]; event: ManagedEvent | null; events: ManagedEvent[] };
 };
 
 export function ApplicationTable({
   onSummaryChange,
   onMessage,
+  onEventData,
+  selectedEventId,
 }: {
   onSummaryChange: (summary: ApplicationSummary) => void;
   onMessage: (message: string) => void;
+  onEventData: (event: ManagedEvent | null, events: ManagedEvent[]) => void;
+  selectedEventId: string;
 }) {
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [filter, setFilter] = useState<"TUMU" | ApplicationStatus>("TUMU");
@@ -94,6 +106,7 @@ export function ApplicationTable({
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [hours, setHours] = useState<Record<string, number>>({});
+  const requestId = useRef(0);
 
   const visible = useMemo(
     () =>
@@ -103,18 +116,23 @@ export function ApplicationTable({
     [applicants, filter],
   );
 
-  async function loadApplications() {
+  async function loadApplications(signal?: AbortSignal) {
+    const currentRequest = ++requestId.current;
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/organizasyon/basvurular", {
+      const query = selectedEventId ? `?eventId=${encodeURIComponent(selectedEventId)}` : "";
+      const response = await fetch(`/api/organizasyon/basvurular${query}`, {
         headers: { accept: "application/json" },
+        signal,
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok || !result.success || !result.data) {
         throw new Error(result.message ?? "Başvurular yüklenemedi.");
       }
+      if (signal?.aborted || currentRequest !== requestId.current) return;
       setApplicants(result.data.applications);
+      onEventData(result.data.event, result.data.events);
       setHours(
         Object.fromEntries(
           result.data.applications.map((item) => [
@@ -125,22 +143,26 @@ export function ApplicationTable({
       );
       onSummaryChange(summarize(result.data.applications));
     } catch (loadError) {
+      if (signal?.aborted || currentRequest !== requestId.current) return;
       setError(
         loadError instanceof Error
           ? loadError.message
           : "Başvurular yüklenemedi.",
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted && currentRequest === requestId.current) setLoading(false);
     }
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(() => void loadApplications(), 0);
-    // This screen has one selected event, so it only loads once on entry.
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void loadApplications(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload only when the selected event changes.
+  }, [selectedEventId]);
 
   async function updateStatus(applicant: Applicant, status: ApplicationStatus) {
     setBusyId(applicant.id);

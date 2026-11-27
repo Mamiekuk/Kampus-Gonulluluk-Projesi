@@ -1,12 +1,3 @@
-export type EventDraft = {
-  title: string;
-  organizer: string;
-  capacity: number;
-  description: string;
-  tags: string[];
-  materials: string[];
-};
-
 export type MotivationRewrite = {
   text: string;
   advice: string;
@@ -37,7 +28,6 @@ type AiResponse<T> = {
 
 export async function requestAi<T>(
   task:
-    | "event_draft"
     | "motivation_rewrite"
     | "event_match"
     | "assistant_chat"

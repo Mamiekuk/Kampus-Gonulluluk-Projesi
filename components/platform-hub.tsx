@@ -1,38 +1,34 @@
 "use client";
 
 import {
-  Accessibility,
   ArrowRight,
   Building2,
   CalendarDays,
-  Gift,
-  GraduationCap,
-  HeartHandshake,
   Images,
   MapPin,
-  Navigation,
   Sparkles,
   UsersRound,
 } from "lucide-react";
 import Link from "next/link";
-import { RewardsMarket } from "@/components/rewards-market";
+import { AiEventMatches } from "@/components/ai-event-matches";
+import { AiGoodnessAssistant } from "@/components/ai-goodness-assistant";
 import { usePreferences } from "@/components/ui-preferences";
 
 const campusBenefits = [
   {
     href: "/etkinlikler",
     icon: CalendarDays,
-    label: "Katıl",
+    label: "Takvimi incele",
     title: "Etkinlikleri keşfet",
-    description: "İlgi alanına ve programına uyan gönüllülük fırsatlarını bul, tek adımda başvur.",
-    action: "Fırsatlara bak",
+    description: "SKS takvimindeki onaylı etkinlikleri gör. Başvurular Topluluk Yönetim Sistemi'nde yapılır.",
+    action: "Takvime git",
   },
   {
     href: "/kulupler",
     icon: Building2,
     label: "Topluluğunu bul",
-    title: "Kampüs topluluklarına katıl",
-    description: "Onaylı öğrenci topluluklarını tanı, ortak ilgi alanlarına sahip insanlarla buluş.",
+    title: "Öğrenci topluluklarını tanı",
+    description: "Üniversitenin resmî listesindeki toplulukları ve çalışma alanlarını incele.",
     action: "Toplulukları gör",
   },
   {
@@ -40,33 +36,16 @@ const campusBenefits = [
     icon: MapPin,
     label: "Keşfet",
     title: "Kampüsü kolayca kullan",
-    description: "Etkinlik noktalarını haritada bul, yol tarifi al ve birlikte gidecek bir grup seç.",
+    description: "Kampüs noktalarını haritada incele ve yol tarifi al.",
     action: "Haritayı aç",
   },
   {
     href: "/hikayeler",
     icon: Images,
-    label: "Paylaş",
-    title: "Kampüs hikâyelerine ortak ol",
-    description: "Tamamlanan projeleri gör, gönüllülük anılarını paylaş ve kampüs etkisini görünür kıl.",
-    action: "Hikâyeleri keşfet",
-  },
-  {
-    href: "/akademik",
-    icon: GraduationCap,
-    label: "Belgele",
-    title: "Emeğini akademik kazanıma çevir",
-    description: "Onaylanan gönüllülük saatlerini, becerilerini ve AKTS sürecini tek yerden takip et.",
-    action: "Kazanımlarını gör",
-  },
-  {
-    href: "#oduller",
-    icon: Gift,
-    label: "Yararlan",
-    title: "İyilik puanını kullan",
-    description: "Katkılarınla puan ve rozet kazan; puanlarını kampüs içi ayrıcalıklara dönüştür.",
-    action: "Ödüllerime git",
-    featured: true,
+    label: "Fotoğraflar",
+    title: "Etkinlik albümlerine göz at",
+    description: "Gönüllülerin paylaştığı fotoğrafları etkinliklere göre düzenlenmiş albümlerde gör.",
+    action: "Albümleri aç",
   },
 ];
 
@@ -84,15 +63,15 @@ export function PlatformHub() {
           <h1>{en ? "Do more on campus." : "Kampüste yap, keşfet, yararlan."}</h1>
           <p>
             {en
-              ? "Discover activities, communities, campus services and the rewards you earn—all together in Campus+."
-              : "Etkinlikler, topluluklar, kampüs hizmetleri, akademik kazanımlar ve kazandığın ödüller; kampüs yaşamında ihtiyaç duyduğun her şey Kampüs+’ta."}
+              ? "Explore the SKS calendar, student communities, campus map and event photo albums."
+              : "SKS takvimini, öğrenci topluluklarını, kampüs haritasını ve etkinlik albümlerini tek yerden keşfet."}
           </p>
           <div className="product-hero-actions">
             <Link className="primary-button" href="#olanaklar">
               Kampüste neler var? <ArrowRight aria-hidden="true" size={18} />
             </Link>
-            <Link className="secondary-button" href="#oduller">
-              Puan ve ödüllerim
+            <Link className="secondary-button" href="#akilli-oneriler">
+              Etkinlik önerileri
             </Link>
           </div>
         </div>
@@ -100,8 +79,8 @@ export function PlatformHub() {
           <span className="orbit-core"><Sparkles aria-hidden="true" /><strong>Kampüs+</strong></span>
           <span className="orbit-item orbit-1"><MapPin aria-hidden="true" /> Yakınımda</span>
           <span className="orbit-item orbit-2"><UsersRound aria-hidden="true" /> Topluluklar</span>
-          <span className="orbit-item orbit-3"><Gift aria-hidden="true" /> Ödüller</span>
-          <span className="orbit-item orbit-4"><GraduationCap aria-hidden="true" /> Kazanımlar</span>
+          <span className="orbit-item orbit-3"><Images aria-hidden="true" /> Albümler</span>
+          <span className="orbit-item orbit-4"><CalendarDays aria-hidden="true" /> Takvim</span>
         </div>
       </section>
 
@@ -111,12 +90,12 @@ export function PlatformHub() {
             <p className="eyebrow">Kampüs senin için burada</p>
             <h2>Bugün ne yapmak istersin?</h2>
           </div>
-          <p>Keşfetmekten katılmaya, emeğini belgelemekten ödülünü kullanmaya kadar kampüs yaşamının bütün olanaklarına ulaş.</p>
+          <p>Resmî etkinlikleri ve toplulukları incele; kampüs haritasını ve fotoğraf albümlerini aç.</p>
         </div>
         <div className="campus-benefit-grid">
-          {campusBenefits.map(({ href, icon: Icon, label, title, description, action, featured }) => (
+          {campusBenefits.map(({ href, icon: Icon, label, title, description, action }) => (
             <Link
-              className={`campus-benefit-card paper-card${featured ? " is-featured" : ""}`}
+              className="campus-benefit-card paper-card"
               href={href}
               key={href}
             >
@@ -130,34 +109,8 @@ export function PlatformHub() {
         </div>
       </section>
 
-      <section className="campus-journey-band" aria-labelledby="campus-journey-title">
-        <div>
-          <p className="eyebrow">Kampüs+ döngüsü</p>
-          <h2 id="campus-journey-title">Katkın kampüste değer kazansın.</h2>
-        </div>
-        <ol>
-          <li><span><Navigation aria-hidden="true" /></span><div><strong>Keşfet</strong><small>Sana uygun fırsatı bul.</small></div></li>
-          <li><span><HeartHandshake aria-hidden="true" /></span><div><strong>Katıl</strong><small>Topluluğunla etki yarat.</small></div></li>
-          <li><span><Gift aria-hidden="true" /></span><div><strong>Yararlan</strong><small>Puanını kampüs avantajına çevir.</small></div></li>
-        </ol>
-      </section>
-
-      <RewardsMarket embedded />
-
-      <section className="product-section inclusion-band campus-inclusion-band">
-        <div>
-          <Accessibility aria-hidden="true" />
-          <p className="eyebrow">Erişilebilir kampüs</p>
-          <h2>Herkes için katılım seçeneği</h2>
-          <p>Çevrim içi görevler ve erişilebilir mekân bilgileriyle sana uygun fırsatı seç.</p>
-        </div>
-        <div>
-          <UsersRound aria-hidden="true" />
-          <p className="eyebrow">Birlikte daha kolay</p>
-          <h2>Kampüste yalnız değilsin</h2>
-          <p>Topluluklar ve birlikte git gruplarıyla yeni insanlarla tanışarak harekete geç.</p>
-        </div>
-      </section>
+      <AiEventMatches />
+      <AiGoodnessAssistant />
     </>
   );
 }

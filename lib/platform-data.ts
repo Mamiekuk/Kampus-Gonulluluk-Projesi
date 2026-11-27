@@ -8,8 +8,8 @@ export const roles = [
   {
     id: "organizator",
     ad: "Organizatör",
-    aciklama: "Etkinlik oluşturur, gönüllü ekibini ve medya arşivini yönetir.",
-    yetkiler: ["Etkinlik oluşturma", "Başvuru değerlendirme", "Katılım doğrulama", "Albüm yönetimi"],
+    aciklama: "SKS takvimindeki etkinliklerin katılım kayıtlarını ve gönüllü ekibini yönetir.",
+    yetkiler: ["SKS takvimini izleme", "Başvuru değerlendirme", "Katılım doğrulama", "Albüm yönetimi"],
   },
   {
     id: "akademik",
@@ -27,7 +27,7 @@ export const roles = [
 
 export const roleMatrix = [
   ["Fırsat keşfetme ve başvuru", "✓", "Görüntüle", "Görüntüle", "Tümü"],
-  ["Etkinlik oluşturma ve yayınlama", "—", "✓", "Onay", "Tümü"],
+  ["SKS etkinlik takvimini görüntüleme", "✓", "✓", "✓", "✓"],
   ["Gönüllü seçimi ve katılım doğrulama", "Kendi kaydı", "✓", "Denetle", "Tümü"],
   ["Akademik kredi raporu", "Kendi raporu", "Saat onayı", "✓", "Tümü"],
   ["Puan, ödül ve sponsor yönetimi", "Kullan", "Görüntüle", "Görüntüle", "✓"],
@@ -78,8 +78,8 @@ export const facultyImpact = [
 export const rewards = [
   { id: "coffee", ad: "Kampüs kahvesi", sponsor: "Merkez Kafe", puan: 350, stok: 24, kategori: "Yeme & içme" },
   { id: "stationery", ad: "RTEÜ kırtasiye seti", sponsor: "RTEÜ Ürünleri", puan: 750, stok: 18, kategori: "Kampüs yaşamı" },
-  { id: "apparel", ad: "RTEÜ tişört ve şapka seti", sponsor: "RTEÜ Ürünleri", puan: 1500, stok: 16, kategori: "Kampüs stili" },
-  { id: "jersey", ad: "Çaykur Rizespor forması", sponsor: "Çaykur Rizespor", puan: 3500, stok: 8, kategori: "Özel ödül" },
+  { id: "padel", ad: "1 saat padel kullanımı", sponsor: "Kampüs Spor", puan: 1500, stok: 16, kategori: "Spor deneyimi" },
+  { id: "gym", ad: "1 aylık spor salonu kullanımı", sponsor: "Kampüs Spor", puan: 3500, stok: 8, kategori: "Spor deneyimi" },
 ] as const;
 
 export const campusLocations = [
@@ -100,12 +100,6 @@ export const clubs = [
   { ad: "IEEE Öğrenci Kolu", alan: "Teknoloji & eğitim", gonullu: 385, etkinlik: 14, puan: 4.8, renk: "blue" },
   { ad: "Yeşilay Gençlik", alan: "Sağlık & farkındalık", gonullu: 270, etkinlik: 11, puan: 4.7, renk: "sage" },
   { ad: "Erişilebilir Kampüs", alan: "Eşit katılım", gonullu: 198, etkinlik: 9, puan: 4.9, renk: "sand" },
-] as const;
-
-export const stories = [
-  { ad: "Kıyı Temizliği", kulup: "Sürdürülebilir Kampüs", sure: "5 sa.", vurgu: "1.2 ton atık ayrıştırıldı" },
-  { ad: "Kodlama Atölyesi", kulup: "IEEE Öğrenci Kolu", sure: "9 sa.", vurgu: "42 çocuk ilk oyununu yaptı" },
-  { ad: "Sesli Kitap Günü", kulup: "Erişilebilir Kampüs", sure: "18 sa.", vurgu: "16 yeni bölüm kaydedildi" },
 ] as const;
 
 export const roadmap = [

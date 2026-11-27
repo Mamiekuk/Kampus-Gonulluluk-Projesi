@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: "Kampüs+ Olanakları",
-  description: "Kampüste yapabileceklerini, yararlanabileceğin hizmetleri ve kazandığın ödülleri Kampüs+ içinde keşfet.",
+  description: "SKS etkinliklerini, öğrenci topluluklarını, kampüs haritasını ve fotoğraf albümlerini Kampüs+ içinde keşfet.",
 };
 
 export default function CampusPlusPage() {
