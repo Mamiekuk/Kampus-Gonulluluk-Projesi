@@ -26,6 +26,18 @@ test("SKS community parser reads names, official links and club emails", () => {
   assert.equal(first.email, "");
 });
 
+test("reads the redesigned SKS contact table without aria label or tbody", () => {
+  const rows = Array.from({ length: 101 }, (_, i) => `<tr><td>${i + 1}</td><td><strong><a href="https://club${i}-topluluk.erdogan.edu.tr">Topluluk ${i}</a></strong><div class="sub contact-subline"><a href="mailto:club${i}.topluluk@erdogan.edu.tr">Resmî iletişim</a></div></td><td>Başkan</td><td><a href="mailto:person@erdogan.edu.tr">Kişisel iletişim</a></td></tr>`).join("");
+  const html = `<table><tr><td>İlgisiz tablo</td></tr></table><span>Son güncelleme: 27 Kasım 2026</span><table style="width:100%"><thead><tr><th>Sıra</th><th>Topluluk Adı / Resmî İletişim</th><th>Topluluk Başkanı</th></tr></thead>${rows}</table>`;
+  const parsed = parseRteuCommunities(html);
+  assert.equal(parsed.communities.length, 101);
+  assert.equal(parsed.sourceUpdated, "27 Kasım 2026");
+  assert.equal(parsed.communities[0].ad, "Topluluk 0");
+  assert.equal(parsed.communities[0].email, "club0.topluluk@erdogan.edu.tr");
+  const noLink = html.replace('<a href="https://club0-topluluk.erdogan.edu.tr">Topluluk 0</a>', 'Topluluk 0');
+  assert.equal(parseRteuCommunities(noLink).communities[0].ad, "Topluluk 0");
+});
+
 test("community directory refreshes hourly and marks its fallback as stale", async () => {
   const originalFetch = globalThis.fetch;
   let fetchCount = 0;

@@ -38,19 +38,22 @@ function officialUrl(value: string) {
 }
 
 export function parseRteuCommunities(html: string) {
-  const tableAt = html.indexOf('aria-label="Öğrenci toplulukları iletişim listesi"');
-  if (tableAt < 0) throw new Error("SKS topluluk tablosu bulunamadı.");
-  const bodyAt = html.indexOf("<tbody", tableAt);
-  const bodyEnd = html.indexOf("</tbody>", bodyAt);
-  if (bodyAt < 0 || bodyEnd < bodyAt) throw new Error("SKS topluluk satırları bulunamadı.");
-  const body = html.slice(bodyAt, bodyEnd);
+  // SKS publishes both labelled tables and tables with headings but no tbody.
+  // Restrict parsing to the contact table, never unrelated page tables.
+  const table = [...html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)].find(([markup]) =>
+    /aria-label=["']Öğrenci toplulukları iletişim listesi["']/i.test(markup)
+    || (/Topluluk Adı\s*\/\s*Resmî İletişim/i.test(plain(markup.slice(0, markup.indexOf("</thead>") + 8)))
+      && /Topluluk Başkanı/i.test(markup)));
+  if (!table) throw new Error("SKS topluluk tablosu bulunamadı.");
+  const tableAt = table.index!;
+  const body = table[0];
   const communities: RteuCommunity[] = [];
   const seen = new Set<number>();
   for (const match of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((item) => item[1]);
     if (cells.length < 2) continue;
     const sira = Number(plain(cells[0]));
-    const nameCell = cells[1].split(/<span\b[^>]*class=["']resmi["'][^>]*>/i)[0];
+    const nameCell = cells[1].split(/<(?:span|div)\b[^>]*class=["'][^"']*\b(?:resmi|contact-subline)\b[^"']*["'][^>]*>/i)[0];
     const link = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i.exec(nameCell);
     const ad = plain(link?.[2] ?? nameCell).slice(0, 200);
     const url = link ? officialUrl(link[1]) : "";
@@ -62,6 +65,6 @@ export function parseRteuCommunities(html: string) {
   }
   if (communities.length < 100) throw new Error("SKS topluluk listesi eksik veya okunamıyor.");
   communities.sort((a, b) => a.sira - b.sira);
-  const update = /Son güncelleme:\s*([^<\r\n]+)/i.exec(html.slice(Math.max(0, tableAt - 500), tableAt));
+  const update = /Son güncelleme:\s*([^<\r\n]+)/i.exec(html.slice(Math.max(0, tableAt - 2000), tableAt));
   return { communities, sourceUpdated: update ? plain(update[1]).slice(0, 80) : "" };
 }
